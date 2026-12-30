@@ -1,0 +1,26 @@
+{
+  "passed": false,
+  "checks": [
+    {
+      "check": "land-cover macro-F1 gain over persistence (backtest)",
+      "value": 0.022059817432983908,
+      "threshold": 0.03,
+      "passed": false,
+      "note": ""
+    },
+    {
+      "check": "crown-closure MAE no worse than persistence (backtest)",
+      "value": -3.3711647492432864,
+      "threshold": 0.0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "check": "crown-closure MAE improves on disturbed pairs",
+      "value": -12.28893546607089,
+      "threshold": 0.0,
+      "passed": true,
+      "note": ""
+    }
+  ]
+}

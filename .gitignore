@@ -1,0 +1,113 @@
+# ---------------------------------------------------------------- secrets and credentials (never commit)
+.deepseek
+earth-engine-key.json
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*
+*secret*
+*token*
+.claude/settings.local.json
+.codemie/
+.vscode/
+
+# ---------------------------------------------------------------- environment and editor leftovers
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+*.bak
+*.first_pass
+nohup.out
+
+# ---------------------------------------------------------------- LaTeX build leftovers (PDFs and .tex are kept)
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+reports/_pre_style_backup/
+
+# ---------------------------------------------------------------- data that is too large or not ours to redistribute
+# Regenerate with the scripts named in README.md and EXPERIMENT_HANDBOOK.md; data_manifest.csv records name, size and
+# SHA-256 of the key input files so a report can be matched to the exact data it was built from.
+data/
+riverdatabase/
+riverdatabase_pre_s2/
+riverdatabase_pre_s2_pilot/
+cleandata/*_cache/
+vegetationtraining/chips/
+vegetationtraining/landsat_tabular/
+vegetationtraining/vri_labels_per_year/
+vegetationtraining/salmon_sites/landsat_tabular/
+vegetationtraining/salmon_sites/vri_labels_per_year/
+vegetationtraining/salmon_sites/ring/
+logs_hindcast/
+etd22477.pdf
+cleandata/
+vegetationtraining/runs/**/*.npz
+vegetationtraining/runs/**/*.npy
+vegetationtraining/runs/**/*.txt
+vegetationtraining/runs/**/*.pkl
+reports/figures/*.zip
+
+# datasets and archives: never in the repository (kept locally)
+*.parquet
+*.feather
+*.npy
+*.npz
+*.pkl
+*.xlsx
+*.xls
+*.csv
+*.zip
+*.tif
+*.tiff
+*.gpkg
+*.shp
+*.geojson
+*.gdb/
+
+# result tables written by the experiments stay (small; the report builders read them)
+!reports/**/*.csv
+
+# the two input documents that the reports are written from stay in the repository
+!HsBDC-Research Question, Rationale, and Topic.docx
+
+# the hook that stops the assistant from reading the key file is part of the project
+!.claude/hooks/guard_secret_file.py
+
+# ---------------------------------------------------------------- code that no report, poster or experiment uses (kept locally)
+# side investigations and examples: historical forest inventory (NFIS) tools, clustering and discovery notebooks,
+# the analyst agent, an early prototype, and the optional image-chip download
+build_nfis_metadata.py
+download_nfis_historical.py
+download_nfis_interim_fallback.py
+ocr_nfis_index.py
+query_nfis_interim.py
+resolve_nfis_ocr_errors.py
+check_geo_vri.py
+use_filtered_vri_example.py
+create_interactive_map.py
+ollama_agent.py
+clustering_analysis.ipynb
+clustering_visualization.ipynb
+discovery_dec_27.ipynb
+enriched_data_examples.ipynb
+vegetation_outcome_earthengine.ipynb
+weather_openmeteo.ipynb
+bc_coastal_rainforest_salmon_carbon_(1).ipynb.txt
+vegetationtraining/download_landsat_chips.py
+reports/archive/
+reports/agent/
+interactive_map.html
+
+# lock files, large images, and figures made by the unused clustering notebook
+*.lock
+finalmap.png
+salmon_forest_pipeline_infographic.png
+reports/figures/cluster_*

@@ -1,0 +1,442 @@
+{
+ "cleandata/climate_features.parquet": {
+  "bytes": 9055371,
+  "sha256": "e9796de08ebc6b4530a2128a930d6acd3a4ddac6c5446e27ea3c9c9d6ec1fed3"
+ },
+ "cleandata/climate_features_1984_2024.parquet": {
+  "bytes": 25833071,
+  "sha256": "425fa07aebb14c3b9981f9f16f172cde571f8e73f69a683088df297a928afda8"
+ },
+ "cleandata/climate_features_all.parquet": {
+  "bytes": 14756731,
+  "sha256": "043714513938a556c398027301e9022b23e3d959590b2d788dc82b01bcfa6fad"
+ },
+ "cleandata/experiment_table.parquet": {
+  "bytes": 2887781,
+  "sha256": "a56127a8e099ef113e3a2f4d1c8d3bc1c51e3e2c7b3dfe61c18e54afb20a3827"
+ },
+ "cleandata/image_llm_features.csv": {
+  "bytes": 616916,
+  "sha256": "ce0a906245f8a6043cb846be02e2558c2e3911d9a008509aeef6bfbf00784cea"
+ },
+ "cleandata/image_llm_features.parquet": {
+  "bytes": 146669,
+  "sha256": "057194f72cf5ac3a13ec20293ba7a40c426c96e986457dc9a488fdc0f9d733bd"
+ },
+ "cleandata/image_quality.csv": {
+  "bytes": 83207,
+  "sha256": "568b5f47dbc61e2d7144bc53063da4d4935a7778ce35c3c6b48aa1a18131af19"
+ },
+ "cleandata/image_quality.parquet": {
+  "bytes": 31079,
+  "sha256": "f5a7ade7f65b5e72012cbfeddfca5c5368e11ed04f8225d19bf05dfc50841b8f"
+ },
+ "cleandata/images_metadata.csv": {
+  "bytes": 2435363,
+  "sha256": "d2db84ccb67862dbc24a303aa2447d2327cd52c00af388a64fee297098f2a6ce"
+ },
+ "cleandata/images_metadata.parquet": {
+  "bytes": 293065,
+  "sha256": "1f6168d5cdacad1a3cc07b2b57a46b8062f45418429b84ef56082c17eeb3d46e"
+ },
+ "cleandata/images_metadata_pre_s2.csv": {
+  "bytes": 31323704,
+  "sha256": "2ca31e7f7b76609f58554887d37bb8a2a03077c2f21509ba71dbe50209df47e5"
+ },
+ "cleandata/images_metadata_pre_s2.parquet": {
+  "bytes": 912736,
+  "sha256": "1a99685da00dd07ea19f9fec2a84dbbc5dea1a392833342889adceccaa86ae2b"
+ },
+ "cleandata/images_metadata_pre_s2_pilot.csv": {
+  "bytes": 2725,
+  "sha256": "654dd1b1b669078fd33e6f449094b38594fbf1e0d9458cb5380194b58e37c0ba"
+ },
+ "cleandata/images_metadata_pre_s2_pilot.parquet": {
+  "bytes": 17901,
+  "sha256": "9030fde1486512b332661a544c8aa7f323598f5dec2c960de5a45c2a0a0ce5fd"
+ },
+ "cleandata/images_registry.csv": {
+  "bytes": 2374458,
+  "sha256": "68c9bfd7d0540854cf89abf34690eaa87a0c22fa382acef2212f209a9ff6fac0"
+ },
+ "cleandata/images_registry.parquet": {
+  "bytes": 323512,
+  "sha256": "25c5c7676b7910fa7b0fcc5192cb6594531c87d710fcbf1783088ecd35fcc985"
+ },
+ "cleandata/images_registry_pre_s2.csv": {
+  "bytes": 15524748,
+  "sha256": "7464ddb5385132b2149457871f963aa069d6e68915a4a79b6934fab683f15c39"
+ },
+ "cleandata/images_registry_pre_s2.parquet": {
+  "bytes": 1172637,
+  "sha256": "89ff599ccbf70fce1e76e699c225584d67bff0e968f8c45f8fd39642ec166556"
+ },
+ "cleandata/images_registry_pre_s2_pilot.csv": {
+  "bytes": 2541,
+  "sha256": "45912c92f55410236efe4ce61003a33ef514e8bc6a9215b92463982c32476ef0"
+ },
+ "cleandata/images_registry_pre_s2_pilot.parquet": {
+  "bytes": 17815,
+  "sha256": "2ef70dcbb955a1dd22582c7dc0703bca8a458073c8b90e6e643adac7b109f3d7"
+ },
+ "cleandata/river_image_metadata.csv": {
+  "bytes": 2311233,
+  "sha256": "f8777391c28f99f98cbfd768e126bc0f594ba309932dc2939fdb822bb4d742bb"
+ },
+ "cleandata/river_image_metadata.parquet": {
+  "bytes": 285018,
+  "sha256": "548c2cd822b31023583367a75036c2014e8520800bf73924dcfd281810e35ae6"
+ },
+ "cleandata/river_length_by_code.parquet": {
+  "bytes": 91510,
+  "sha256": "88a0dd4943a32e7397c5593793492a91d5386c11a455a0b64749e671d718cf5f"
+ },
+ "cleandata/river_length_site.parquet": {
+  "bytes": 148542,
+  "sha256": "3ce4a6f15ca22312b87bc5fcd0710dcc05efc3bac0882f1cb2552cab723cc4b1"
+ },
+ "cleandata/river_types.parquet": {
+  "bytes": 15962,
+  "sha256": "d69dbe083db977476c696cc446fcdadccbb2536dfbf7f2de432d9e90b6b0286c"
+ },
+ "cleandata/rivers.csv": {
+  "bytes": 1529761,
+  "sha256": "7fcd08659b1ffb8dda901a5708265d9fe0ab062a5fb8d65ab20c532c344f27a0"
+ },
+ "cleandata/rivers.parquet": {
+  "bytes": 495349,
+  "sha256": "9e6091592f781a5fa4739058f09642be5f3a97303cbb5d45d5d78021dccb27fe"
+ },
+ "cleandata/salmon_clean.csv": {
+  "bytes": 108978633,
+  "sha256": "759c5d63e591228946cae26ba4afd5b6b1d0a37abd189ad8557aafcd407cd854"
+ },
+ "cleandata/salmon_clean.parquet": {
+  "bytes": 2535067,
+  "sha256": "88f5466f03bde4746e3385949475bc2102a67c9edffe70686078304f551d80c7"
+ },
+ "cleandata/salmon_clean_wide.csv": {
+  "bytes": 41026412,
+  "sha256": "77bbc6bff9894c7bc7472c7b7a733137a7116830276f8e6e73303f1e4fdba434"
+ },
+ "cleandata/salmon_clean_wide.parquet": {
+  "bytes": 1731041,
+  "sha256": "ef4975bd8f57c5580311847f3f8188c493d21f96605c98d63a621739e2fc1001"
+ },
+ "cleandata/site_clusters.parquet": {
+  "bytes": 7071,
+  "sha256": "dd68af0f8a62b8d60297535798cb330831ef7cad38a230ecb4957b78887128e0"
+ },
+ "cleandata/veg_strip_diagnostics.parquet": {
+  "bytes": 45091,
+  "sha256": "8a268d1fadea23a2edd014e8b3d696e101500608ffd4c3802e3944c4d8b590e8"
+ },
+ "cleandata/vegetation_outcome.csv": {
+  "bytes": 1966264,
+  "sha256": "d2f6f0e9977f2d7e8ee6776690c42a90b8872e0a43807706c8f47ae3abda10f5"
+ },
+ "cleandata/vegetation_outcome.parquet": {
+  "bytes": 391401,
+  "sha256": "c6ef6dd3f471d972aa2b66317adce92fb8f9b551e1bc0c5f2446e32065b7f97d"
+ },
+ "cleandata/weather_site_cells.parquet": {
+  "bytes": 25999,
+  "sha256": "b7b93dd27c35a5a5739ba99a0099d1c7e85a551f94ea58f1c0516076c2756f80"
+ },
+ "cleandata/weather_site_year.csv": {
+  "bytes": 919573,
+  "sha256": "d4108a56b11298d315383e223d7feb4493c8967f5d9243288c9f68fc1327733b"
+ },
+ "cleandata/weather_site_year.parquet": {
+  "bytes": 53618,
+  "sha256": "1630d9d1cc2e1a645f8b566627e3a926f7f813801f2dfc86fd350be273ef4643"
+ },
+ "data/vegetation-new/vri_site_summary_all_years.parquet": {
+  "bytes": 4317783,
+  "sha256": "7d07420a875ccebb06a863635c49344d4b9c822c79061f02b7f57803c8e6bd4c"
+ },
+ "data/vegetation-new/vri_species_shares_all_years.parquet": {
+  "bytes": 2507632,
+  "sha256": "0040573b40cad79759c3b29336f713e37578cbb8a59850419344320b52868ef8"
+ },
+ "reports/llm_bear_pilot/bear_obs_in_tiles.parquet": {
+  "bytes": 35339,
+  "sha256": "164f7589bbd647541710cf8a978d9388d9975879ca4a726ecb9295c75bdfc19d"
+ },
+ "reports/llm_bear_pilot/gbif_bears_bc.parquet": {
+  "bytes": 260800,
+  "sha256": "62f9782e1058ab3def0f12ecba224b88d8208a5f9d12bd6205843e564424241c"
+ },
+ "reports/llm_bear_pilot/sample.parquet": {
+  "bytes": 13490,
+  "sha256": "91f1af8909c60f657b973bb0abb4b9fcb74298208f1179803501bc55d60fd3e0"
+ },
+ "reports/llm_disturbance_pilot/pairs.parquet": {
+  "bytes": 9983,
+  "sha256": "2a236a07ca3f34816f5e7f34cd52defd94f2a86b982662eac23d29c059f0b2d8"
+ },
+ "reports/llm_disturbance_pilot/site_events.parquet": {
+  "bytes": 21661,
+  "sha256": "ac1f1ec3358d4eceeaf6d165d469657518c86e935885e630e9678168ec9d27c8"
+ },
+ "reports/riparian_greenness_experiment/panel.parquet": {
+  "bytes": 9138714,
+  "sha256": "1fa54338661c3f704c92e2d4aed3865d0e641d71fb129b019a485b2b5d2f8ce5"
+ },
+ "vegetationtraining/landsat_features_1984_2024.parquet": {
+  "bytes": 85696279,
+  "sha256": "e09f983ddec30d37990e2cde81f2e1b23abdbed5ab066d46a2ee62d15a5a878a"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_1984.parquet": {
+  "bytes": 11555735,
+  "sha256": "37f58b93b3715bace7b570d2405f3eaa4f09e9fd15949759fc7249dc9d4f243c"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_1985.parquet": {
+  "bytes": 11555329,
+  "sha256": "23468cba89796575f7a721cf21f3e7b1e636429c144a0f442fb30498dd6b4b23"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_1986.parquet": {
+  "bytes": 11560133,
+  "sha256": "61503d009326a4dad63afe8da73f7f41bf406bbffc4f4b546ac593ff732fd7a8"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_1987.parquet": {
+  "bytes": 11562858,
+  "sha256": "4e253d6bf4d57ea4fff0a82b5647838e8cb169ae77e3b49c33945a4afcfffd11"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_1988.parquet": {
+  "bytes": 11557100,
+  "sha256": "ac977dce706e39dc35b3b5a395810ce9e7a6ffbf82c40899686612a60fe5de1b"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_1989.parquet": {
+  "bytes": 11557086,
+  "sha256": "60d92775cf6f5e98a8c094418cf8b9d7f0a8fc07bf38e36f4b4007bd331e5ebe"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_1990.parquet": {
+  "bytes": 11562999,
+  "sha256": "ad903247bc3101aec8027f1dad40b7d2339769060bb8cabb7bcd8817a4a83883"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_1991.parquet": {
+  "bytes": 11561569,
+  "sha256": "78f31171075088f9806c23feba500cb6789fde24ab683bbc64d3fe7eec59ccb5"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_1992.parquet": {
+  "bytes": 11565851,
+  "sha256": "a7fde53db64054622cbcd713703aa8681128a7871132f57f105720fef33ea1f5"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_1993.parquet": {
+  "bytes": 11564674,
+  "sha256": "6faf8ab06df5975176e49fc7d57ecaac3aa3a6070a170c66992c90cb6e6a18dc"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_1994.parquet": {
+  "bytes": 11554285,
+  "sha256": "d4800181336c9f33454505148b56bbf122880dc8b7c32c3477c0c390af0e7028"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_1995.parquet": {
+  "bytes": 11559216,
+  "sha256": "7c5a9773cbbf491b630e559d021ece328e1ca089e9033b374c6f82f93895aa3f"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_1996.parquet": {
+  "bytes": 11549509,
+  "sha256": "3dbb20ff1744ae759dc3460481f23313e5f822360bc711250139e7d2c410f3ee"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_1997.parquet": {
+  "bytes": 11543486,
+  "sha256": "b849207b78ee1fa611610162fda294346f6abfa8d58c572de13abbe924a6de1e"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_1998.parquet": {
+  "bytes": 11545213,
+  "sha256": "f3237b11610d635ec3918bfab35bdb25e39e67e38b20159de25b7fb30b6eb112"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_1999.parquet": {
+  "bytes": 11535678,
+  "sha256": "b8264cd2dcab914db6ea2e9a258de98ec9ff109db0bac16bddc8bcb3a0fa5a55"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_2000.parquet": {
+  "bytes": 11522868,
+  "sha256": "cf16cc7e59943cc9852327ffc0210922291c038779a41864859781311c411fb2"
+ },
+ "vegetationtraining/runs/salmon_sites_v1/hindcast/hindcast_2001.parquet": {
+  "bytes": 11505036,
+  "sha256": "870e872a19237e25403257b941dd3bf2d93df722d2512151f9d2e98d44714d8e"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_1984.parquet": {
+  "bytes": 4383353,
+  "sha256": "050769bb477d9a63a165334268785967317724d0d04ee232cffc98a54e8211a5"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_1985.parquet": {
+  "bytes": 4383584,
+  "sha256": "a7ab3c99cf44b805d85b63596ca44d215f4ed23e41eaa2bb1ebc542cbcbec9f7"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_1986.parquet": {
+  "bytes": 4375311,
+  "sha256": "e1007f96b924b121da86eff9a725ca44c8b00df9a0ca5b1e47af728204e0a75a"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_1987.parquet": {
+  "bytes": 4381828,
+  "sha256": "58213c749a6b43fc23c4da7002549e262c01fa39848889be1df9e1b387a7adde"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_1988.parquet": {
+  "bytes": 4377224,
+  "sha256": "3dcb0f514c432c3d7d406f903c90bbe428657ac89e8c949736a5fecaa41db2d5"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_1989.parquet": {
+  "bytes": 4380923,
+  "sha256": "930560e6c089124c786b0c45a2bcc19a7f2f281eeca4a580d259fbdf15249551"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_1990.parquet": {
+  "bytes": 4381174,
+  "sha256": "b5ac8a5091c2c14cc420355f3c9fc8e6a712fd915b082d773e72c41e4021a97e"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_1991.parquet": {
+  "bytes": 4382644,
+  "sha256": "2eb0fe347b93d361b9660178bec5da4ea9ccf363006375e46a07287d2d428a80"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_1992.parquet": {
+  "bytes": 4378571,
+  "sha256": "da8f3457b640895b5a577290f0960074da00f3ec285beff78761eb86caf0999f"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_1993.parquet": {
+  "bytes": 4380256,
+  "sha256": "be824c91dbd44c0e2c55eecd28fc6e02db1f3f4deaae0c19b10877298523a32a"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_1994.parquet": {
+  "bytes": 4378104,
+  "sha256": "85c8d5378669627d061c50cf36cd0bc7d88fc8606ef467f2edc7b926c15d7872"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_1995.parquet": {
+  "bytes": 4378459,
+  "sha256": "1cba1d0db189652c892235de15d0e2dd3657d2801db4ce9fffb00cd5152aa29d"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_1996.parquet": {
+  "bytes": 4379291,
+  "sha256": "eaa9c2974f113d7f9bfb6a6c0b104e35929d14face8d9ea1bc06cbdc0d7f0626"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_1997.parquet": {
+  "bytes": 4377246,
+  "sha256": "f4ce8d2a3f6613183199669b66445c123d84e7bf9d2b13011d29ffe3088a70fa"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_1998.parquet": {
+  "bytes": 4372596,
+  "sha256": "8a5b1ba397a50d5a4c08c8eed3bf49d78798c85812d7fb685c52a80cb0988905"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_1999.parquet": {
+  "bytes": 4374031,
+  "sha256": "39ccbd7e0cf75391083cfc2e345860098e31459992f9c2ef46793b6ed1a58387"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_2000.parquet": {
+  "bytes": 4368149,
+  "sha256": "b87aa62d8b56360ddaf8b70ed43e3dbb1a0b427e177170bc3aea2b66e183367a"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_2001.parquet": {
+  "bytes": 4358350,
+  "sha256": "28c59c2fa9af760191b21265e0aac181a45139055e2d81297c20cda7fd9fea4f"
+ },
+ "vegetationtraining/runs/vri_hindcast_v1/hindcast/hindcast_vri_like_1984_2001.parquet": {
+  "bytes": 29166062,
+  "sha256": "260abce3b01983fecef9ec1e950de5d5a4cd9b71bb64992ae576d49571f0360f"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_1984.parquet": {
+  "bytes": 4975709,
+  "sha256": "1411834fb472fb506ac078f5da5ecb6960a053e6f335662dc2606f78328d85d3"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_1985.parquet": {
+  "bytes": 4975225,
+  "sha256": "e4362f3f01952da5ee72f6ecbbdd6ef6257467eb49682e6dfebcd8237f78d258"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_1986.parquet": {
+  "bytes": 4966752,
+  "sha256": "a3d9206c4d18b66cb95b7b184ea3ef3c38709764a192dbdc6fdabf84c3f9f4a9"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_1987.parquet": {
+  "bytes": 4973186,
+  "sha256": "9961ca445f55b96383c59a42f28f08f16be7c7bc760024be516b67885c9b9038"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_1988.parquet": {
+  "bytes": 4968887,
+  "sha256": "ff011584d1d50f841309e98b80895d089b32e07b05c37194af52f4e19b76765d"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_1989.parquet": {
+  "bytes": 4972873,
+  "sha256": "1003c5370f8ad2947bf10963ad695cd4e52ee55ad1c30b92bee5897daead874e"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_1990.parquet": {
+  "bytes": 4972868,
+  "sha256": "0d809de2d3ce19678f45ee23e842d8bebd0cfcb3c8e0eecd0be98a184eca8f3e"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_1991.parquet": {
+  "bytes": 4974168,
+  "sha256": "8664478d806ceb8fd18d9ff6d2274885b26ed426e2e7d0cedd62ccf302e401fb"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_1992.parquet": {
+  "bytes": 4969990,
+  "sha256": "8794dfd8bc2bb363005f0b8b549c388878884da2be98b4d96cbdc704c7121f3e"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_1993.parquet": {
+  "bytes": 4971861,
+  "sha256": "c143cc70f5e5fbda67b45257f1d894cf027096851c19d136f0d36538631fa033"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_1994.parquet": {
+  "bytes": 4969565,
+  "sha256": "bc7dde1f15f649cf89444d8d81cbc57d4e000062c2acd6bce9e7f3cf16e208b5"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_1995.parquet": {
+  "bytes": 4969551,
+  "sha256": "17311d1179554fcddd50a3419e5aa8f2efa3d65ead6bbf5a32e49f7c83137032"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_1996.parquet": {
+  "bytes": 4969704,
+  "sha256": "f97680c19776179d21257df01e90b10f32ddaf44d12d9772e9609424486aaffd"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_1997.parquet": {
+  "bytes": 4967443,
+  "sha256": "3f9cf043cf7e5dd3d0a434012d179a159430405081e35dbc8e6792848850b648"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_1998.parquet": {
+  "bytes": 4961298,
+  "sha256": "1e4a546fbdd025e4a5ba46d90ff81a0b633a96d9322df621c0eb2950db177816"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_1999.parquet": {
+  "bytes": 4963026,
+  "sha256": "7623863a4363f1207cc49dc0d20ebd741f6a51ed96ecec2956ee345169bff441"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_2000.parquet": {
+  "bytes": 4955938,
+  "sha256": "6e1c281d2546aa32856cb51de5d0c39ae0aca768ab33c60f95c6b5e75e71de60"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_2001.parquet": {
+  "bytes": 4943144,
+  "sha256": "8df8a0b2434bcb648134d9fa6018421a5c153822cee5ea2f14e3c1b6ef1fe103"
+ },
+ "vegetationtraining/runs/vri_hindcast_v2/hindcast/hindcast_vri_like_1984_2001.parquet": {
+  "bytes": 37540674,
+  "sha256": "81ffaf4cef3a155d9c472d067335acf764b020ac2cad4653e5d0ea84febf33e7"
+ },
+ "vegetationtraining/salmon_sites/landsat_features_1984_2024.parquet": {
+  "bytes": 98548466,
+  "sha256": "22e03cc0029a6b93ae523132889b43627ebf2766b256398f9029f24eb7aebbb7"
+ },
+ "vegetationtraining/salmon_sites/ring_points.parquet": {
+  "bytes": 1357204,
+  "sha256": "612de024b5cfad9bf42f44a77ed922a4672de0c41c5b99446b85b37e9d99e3d1"
+ },
+ "vegetationtraining/salmon_sites/site_points.parquet": {
+  "bytes": 1774628,
+  "sha256": "8c2c0fb4b06d2cc4efff2dc079aabcbb0c3ed9630dec48c7a9d3e7885a04b71b"
+ },
+ "vegetationtraining/salmon_sites/sites.parquet": {
+  "bytes": 84660,
+  "sha256": "8249974ca9170067efabb1b8af38cce5c14ad5145d0ea4737d23118d4c1ad8a2"
+ },
+ "vegetationtraining/salmon_sites/vri_labels_2002_2024.parquet": {
+  "bytes": 17431822,
+  "sha256": "1a69d3928aa6150df339db1acd8020ec1196c4256610ded972fbc5b71040769d"
+ },
+ "vegetationtraining/sample_50k_polygons.parquet": {
+  "bytes": 4034642,
+  "sha256": "bddb8a81db18dc8fc86c9662993c41edf6d0dd6ace3106f405fdc5d662efc2c5"
+ },
+ "vegetationtraining/vri_labels_2002_2024.parquet": {
+  "bytes": 26232126,
+  "sha256": "b397cbc61393292396a04101b5dc5566dbcf007be745676b33af51a22c193d1c"
+ }
+}

@@ -1,0 +1,109 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[report,sansheads]{style/bigdata}
+
+\begin{document}
+\reporttitle{BC VRI 2024: Example Data}{A salmon census site and its surrounding vegetation inventory}{Source: \fn{2024/VEG\_COMP\_LYR\_R1\_POLY\_2024.gdb.zip} \quad|\quad Site \fn{gfe\_id = 13}}
+
+\section{Selected site from \fn{salmon\_clean.csv}}
+The example uses a 2024 record for the upper Pitt River. The approximately 3.7 GiB archive was queried directly via \fn{/vsizip/} and \fn{pyogrio}, without extracting the geodatabase.
+\begin{itemize}
+ \item \lead{Site:} \fn{PITT RIVER - UPPER} (\fn{gfe\_id = 13}, area \fn{29C}).
+ \item \lead{Coordinates:} $49.566709^\circ$, $-122.632923^\circ$ (WGS84, \fn{EPSG:4326}).
+ \item \lead{2024 salmon records:} Chinook: \keyterm{15} natural spawners; Sockeye: \keyterm{7,484} natural spawners. Both have \fn{adult\_presence = PRESENT}.
+ \item \lead{Filter bounds (\fn{image\_bbox\_*}):}
+ \begin{itemize}
+  \item WGS84 (\fn{EPSG:4326}): west $-122.6537$, south $49.5532$, east $-122.6121$, north $49.5802$.
+  \item BC Albers (\fn{EPSG:3005}, metres): $(1242173.6,\;509830.8,\;1245035.2,\;512966.1)$.
+ \end{itemize}
+\end{itemize}
+
+\section{2024 VRI results (\fn{VEG\_COMP\_LYR\_R1\_POLY})}
+A rectangular spatial filter around an approximately $3\times3$ km area returned \keyterm{83 polygons}. The sum of their complete polygon areas is \keyterm{1,477.3 ha}, more than the approximately 900 ha area of the tile. The polygons were not clipped to the tile boundary; the bounding box was also transformed approximately between coordinate systems. For exact intersections and area-weighted statistics, transform the actual boundary geometry and clip the polygons to it.
+
+\subsection{Land-cover breakdown (\fn{BCLCS})}
+\begin{tabularx}{\textwidth}{@{}l X r@{}}
+\toprule
+\thead{Code (L1/L2/L4)} & \thead{Category} & \thead{Polygons} \\
+\midrule
+\fn{V / T / TC} & Treed coniferous & 55 \\
+\fn{V / T / TB} & Treed broadleaf & 19 \\
+\fn{V / T / TM} & Treed mixed & 5 \\
+\fn{V / N / HE, SL, ST} & Non-treed vegetation: herbs, low and tall shrubs & 3 \\
+\fn{N / W} & Water (complete polygon area: 156.4 ha) & 1 \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Biogeoclimatic zones and leading species}
+\begin{itemize}
+ \item \lead{BEC zones (\fn{BEC\_ZONE\_CODE}):} \fn{CWH}, Coastal Western Hemlock (79); \fn{MH}, Mountain Hemlock (3); \fn{CMA}, Coastal Mountain-heather Alpine (1).
+ \item \lead{Leading species (\fn{SPECIES\_CD\_1}):} \fn{HW} western hemlock (26); \fn{FDC} coastal Douglas-fir (14); \fn{ACT} black cottonwood (12); \fn{CW} western redcedar (10); \fn{DR} red alder (8); \fn{HM} mountain hemlock (5); \fn{SS} Sitka spruce (3); \fn{MB} bigleaf maple (2); \fn{BA} amabilis fir (1); missing leading-species code (2).
+\end{itemize}
+
+\subsection{Summary of 81 polygons with a leading-species code}
+\fitwidth{%
+\begin{tabular}{@{}l l r r r@{}}
+\toprule
+\thead{Measure} & \thead{VRI field} & \thead{Median} & \thead{Min.} & \thead{Max.} \\
+\midrule
+Projected age (years) & \fn{PROJ\_AGE\_1} & 64 & 5 & 404 \\
+Projected height (m) & \fn{PROJ\_HEIGHT\_1} & 30.3 & 1.4 & 60.2 \\
+Crown closure (\%) & \fn{CROWN\_CLOSURE} & 45 & 4 & 70 \\
+Basal area (m$^2$/ha) & \fn{BASAL\_AREA} & 44.1 & 1.8 & 75.9 \\
+Live stems per hectare & \fn{VRI\_LIVE\_STEMS\_PER\_HA} & 485 & 24 & 9,200 \\
+Dead stems per hectare & \fn{VRI\_DEAD\_STEMS\_PER\_HA} & 0 & 0 & 15 \\
+Leading-species live volume (m$^3$/ha) & \fn{LIVE\_VOL\_PER\_HA\_SPP1\_125} & 226.1 & 0.9 & 914.9 \\
+\bottomrule
+\end{tabular}}
+\tablenote{The medians and ranges are unweighted polygon-level summaries, not estimates for the tile area. Mean dead stems/ha is 1.5 across 78 non-null values; basal area has 76 non-null values and leading-species volume has 75.}
+
+\begin{landscape}
+\section{Example records}
+The table shows the five largest sampled polygons with a leading-species code and two without one. Areas are for complete polygons, not their intersections with the filter area.
+\fitwidthspaced{%
+\begin{tabular}{@{}r r c c l l r r r r r r r r@{}}
+\toprule
+\thead{Polygon ID} & \thead{Area} & \thead{BCLCS} & \thead{BEC} & \thead{Species 1} & \thead{Species 2} & \thead{Age} & \thead{Height} & \thead{Crown} & \thead{Basal area} & \thead{Site} & \thead{Live} & \thead{Volume} & \thead{Ref.} \\
+ & (ha) & (L1/L2/L4) & & (\%) & (\%) & (yr) & (m) & (\%) & (m$^2$/ha) & index & stems/ha & (m$^3$/ha) & year \\
+\midrule
+\fn{22290336} & 61.8 & \fn{V/T/TB} & \fn{CWH} & \fn{ACT} (30.1\%) & \fn{MB} (30.0\%) & 92 & 48.2 & 45 & 75.2 & 41.1 & 367 & 226.2 & 2022 \\
+\fn{14771406} & 53.7 & \fn{V/T/TB} & \fn{CWH} & \fn{ACT} (50.0\%) & \fn{DR} (30.0\%) & 94 & 37.4 & 35 & 40.4 & 29.2 & 332 & 180.2 & 2020 \\
+\fn{15781824} & 49.7 & \fn{V/T/TM} & \fn{CWH} & \fn{SS} (40.0\%) & \fn{MB} (25.0\%) & 224 & 52.2 & 40 & 59.8 & 25.6 & 271 & 393.2 & 2020 \\
+\fn{24161223} & 49.5 & \fn{V/T/TC} & \fn{CWH} & \fn{FDC} (60.0\%) & \fn{PL} (25.0\%) & 94 & 22.5 & 40 & 35.9 & 17.3 & 485 & 125.6 & 2020 \\
+\fn{21950670} & 43.6 & \fn{V/T/TB} & \fn{CWH} & \fn{MB} (50.0\%) & \fn{ACT} (20.0\%) & 114 & 36.1 & 40 & 54.8 & 31.2 & 274 & 346.6 & 2020 \\
+\midrule
+\fn{13701009} & 156.4 & \fn{N/W} & \fn{CWH} & --- & --- & --- & --- & --- & --- & --- & --- & --- & 2020 \\
+\fn{17580930} & 1.5 & \fn{V/N/SL} & \fn{CWH} & --- & --- & --- & --- & --- & --- & 27.0 & --- & --- & 2018 \\
+\bottomrule
+\end{tabular}}
+\tablenote{Volume is the leading-species live-volume field \fn{LIVE\_VOL\_PER\_HA\_SPP1\_125}; an em dash means the field is missing.}
+
+\section{How to read the records}
+\begin{itemize}
+ \item \lead{Polygon \fn{22290336}:} a 61.8 ha broadleaf stand near the site, with projected age 92 years. The leading species are black cottonwood (\fn{ACT}, 30.1\%) and bigleaf maple (\fn{MB}, 30.0\%). Its projected height is 48.2 m, site index 41.1 and basal area 75.2 m$^2$/ha.
+ \item \lead{Polygon \fn{15781824}:} a 49.7 ha mixed stand with projected age 224 years. The leading species are Sitka spruce (\fn{SS}, 40.0\%) and bigleaf maple (\fn{MB}, 25.0\%). Its projected height is 52.2 m, leading-species live volume 393.2 m$^3$/ha and live stems 271/ha.
+ \item \lead{Polygon \fn{13701009}:} classified as water (\fn{N/W}); its complete polygon area is 156.4 ha. The exact waterbody and the portion inside the filter were not checked.
+ \item \lead{Polygon \fn{17580930}:} classified as low shrub (\fn{V/N/SL}), 1.5 ha, with no species code in this record. A site index of 27.0 is recorded.
+ \item \lead{Reference year:} records in the 2024 inventory show different \fn{REFERENCE\_YEAR} values, including 2018, 2020 and 2022. This is not necessarily the year of the last field survey. Check projection dates and data provenance separately.
+\end{itemize}
+\end{landscape}
+
+\section{Key VRI fields}
+\begin{tabularx}{\textwidth}{@{}P{5.2cm} X@{}}
+\toprule
+\thead{Field / code} & \thead{Meaning} \\
+\midrule
+\fn{BCLCS\_LEVEL\_1} & Vegetated (\fn{V}) or non-vegetated (\fn{N}) cover. \\
+\fn{BCLCS\_LEVEL\_2} & Broad category, such as treed (\fn{T}), non-treed vegetation (\fn{N}) or water (\fn{W}). \\
+\fn{BCLCS\_LEVEL\_4} & Detailed category where applicable: \fn{TC} coniferous, \fn{TB} broadleaf, \fn{TM} mixed, \fn{SL} low shrub, \fn{ST} tall shrub and \fn{HE} herb. \\
+\fn{BEC\_ZONE\_CODE} & British Columbia biogeoclimatic zone, such as \fn{CWH}, \fn{MH} or \fn{CMA}. \\
+\fn{SPECIES\_CD\_1..6}, \fn{SPECIES\_PCT\_1..6} & Species codes and their recorded percentage composition in the stand. \\
+\fn{PROJ\_AGE\_1}, \fn{PROJ\_HEIGHT\_1} & Projected age (years) and height (m); check the projection date separately. \\
+\fn{CROWN\_CLOSURE} & Estimated crown closure (\%). \\
+\fn{BASAL\_AREA} & Total stem cross-sectional area per hectare (m$^2$/ha), an indicator of stand density. \\
+\fn{SITE\_INDEX} & An indicator of potential site productivity. \\
+\fn{VRI\_LIVE\_STEMS\_PER\_HA}, \fn{VRI\_DEAD\_STEMS\_PER\_HA} & Estimated live and dead stems per hectare. \\
+\fn{LIVE\_VOL\_PER\_HA\_SPP1\_125} & Live volume per hectare for the first species (m$^3$/ha), using the 12.5 cm diameter threshold. \\
+\fn{REFERENCE\_YEAR}, \fn{PROJECTED\_DATE} & Reference year and date to which estimates are projected. The reference year is not necessarily the last field-survey year. \\
+\bottomrule
+\end{tabularx}
+\end{document}

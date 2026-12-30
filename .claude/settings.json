@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|NotebookEdit|Grep|Glob|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_secret_file.py\"",
+            "timeout": 10,
+            "statusMessage": "Checking secret-file guard"
+          }
+        ]
+      }
+    ]
+  }
+}

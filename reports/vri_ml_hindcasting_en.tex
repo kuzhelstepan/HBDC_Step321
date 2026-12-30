@@ -1,0 +1,76 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[report,sansheads]{style/bigdata}
+
+\begin{document}
+
+\reporttitle{Hindcasting BC VRI Back to 1984}{Machine Learning Project Plan: Reconstructing Forest Inventory from Landsat Imagery}{Feasibility, modeling strategy, validation design, and practical workflow using 2002--2024 VRI}
+
+\callout{\lead{Short answer: yes} --- with an important distinction between what a model can reconstruct reliably and what will just be a guess. Because you already have \keyterm{2002--2024} VRI, you can rigorously backtest the approach backwards in time before running inference for 1984--2001.}
+
+\section{Two Quick Reality Checks}
+
+\begin{itemize}
+  \item \lead{Geographic scope:} the VRI dataset you downloaded covers \keyterm{British Columbia only}, not all of Canada. Other provinces maintain separate forest inventories.
+  \item \lead{Existing shortcut worth checking first:} researchers at UBC and NRCan already built \keyterm{NTEMS} --- free, Canada-wide, \keyterm{30~m Landsat-derived annual forest maps going back to 1984} (land cover, disturbances, forest age, height, basal area, volume, and dominant species). Before training from scratch, check whether NTEMS already provides most of what you need, or use it alongside BC VRI.
+\end{itemize}
+
+\section{How to Frame the Problem Properly}
+
+Instead of asking a model to blindly predict every VRI column from scratch in 1984--2001, split the task into two parts:
+
+\begin{enumerate}
+  \item \lead{Undisturbed stands (physics and accounting do most of the work):} if the Landsat time series shows no harvest, fire, or dieback between year $t$ and 2002:
+  \begin{itemize}
+    \item age can be rolled backwards directly: $\text{age}(t) \approx \text{age}(2002) - (2002 - t)$;
+    \item \lead{species composition} is usually stable over 10--20 years;
+    \item \lead{height, basal area, and timber volume} can be back-projected with growth curves (such as BC's \keyterm{VDYP7}).
+  \end{itemize}
+  \item \lead{Disturbed stands (where ML + Landsat add the most value):} if a forest was logged or burned in 1995, the 2002 VRI describes only what is regenerating \emph{after} 1995 --- it cannot tell you what stood there in 1984--1994. Here, Landsat \keyterm{change detection and spectral regression} identify \emph{when} the disturbance occurred and estimate pre-disturbance canopy cover and biomass.
+\end{enumerate}
+
+\newpage
+\section{What Can Realistically Be Predicted Back to 1984 (Landsat 30 m)}
+
+\begin{tabularx}{\textwidth}{@{}P{4.8cm} M{2.6cm} X@{}}
+  \toprule
+  \thead{VRI Attribute} & \thead{Feasibility} & \thead{Why} \\
+  \midrule
+  Land cover (\fn{BCLCS}: treed, shrub/herb, water, exposed/clearcut) & \keyterm{High} & Very strong optical and SWIR contrast. \\
+  Disturbance / harvest / burn year and severity (\fn{OPENING\_IND}) & \keyterm{High} & Sharp drops in \fn{NBR}, \fn{NDMI}, and \fn{NDVI}. \\
+  Crown closure / canopy cover (\fn{CROWN\_CLOSURE}) & \keyterm{High} & Correlates well with greenness, wetness, and SWIR. \\
+  Conifer vs.\ broadleaf vs.\ mixed (\fn{TC} / \fn{TB} / \fn{TM}) & \keyterm{Good--High} & Strong seasonal and NIR/SWIR signature. \\
+  Height, basal area, volume (\fn{PROJ\_HEIGHT\_1}, \fn{BASAL\_AREA}, \fn{LIVE\_VOL\_*}) & \keyterm{Moderate} & Works for young--mature stands; saturates in dense old-growth. \\
+  Dead stems / beetle kill (\fn{VRI\_DEAD\_STEMS\_PER\_HA}) & \keyterm{Moderate} & Detectable via SWIR, red-edge, and \fn{NDMI} anomalies. \\
+  Exact tree species (\fn{SPECIES\_CD\_1..6}) & \keyterm{Low} & Spectrally too similar at 30~m; best anchored from VRI. \\
+  Exact age of old-growth stands ($>100$~yr) & \keyterm{Low} & Optical reflectance changes very little after canopy closure. \\
+  \bottomrule
+\end{tabularx}
+
+\section{Critical Pitfalls to Avoid}
+
+\begin{enumerate}
+  \item \lead{Do not train on raw \fn{REFERENCE\_YEAR}-lagged VRI snapshots as true yearly labels.} As seen in the 2024 sample, many polygons carry an older \fn{REFERENCE\_YEAR} (e.g.\ 2018--2022) and are mathematically projected forward rather than re-measured annually. Treating every yearly file as independent ground truth causes the model to memorize BC's projection curves and miss real change timing. \emph{Fix:} filter training labels to polygons that were actually updated/observed, or anchor explicitly on \fn{REFERENCE\_YEAR} and \fn{PROJECTED\_DATE}.
+
+  \item \lead{Do not use 3-band RGB PNGs (\fn{B4/B3/B2}).} For forestry modeling, pull raw \keyterm{Landsat Collection~2 L2 surface reflectance} from Earth Engine: \fn{Blue}, \fn{Green}, \fn{Red}, \fn{NIR}, \fn{SWIR1}, \fn{SWIR2}, plus annual cloud-free summer composites of \keyterm{\fn{NDVI}}, \keyterm{\fn{NBR}}, \keyterm{\fn{NDMI}}, and \keyterm{Tasseled Cap} indices (Brightness, Greenness, Wetness). The NIR and SWIR bands do most of the heavy lifting. Keep sensor harmonization in mind: Landsat~5 (1984--2011), Landsat~7 (1999--2022, SLC-off stripes after May 2003), and Landsat~8/9 (2013+) have slight band-pass differences --- use Landsat Collection~2 consistently across 1984--2024.
+
+  \item \lead{Avoid spatial and temporal data leakage.} Never split polygons randomly into train/test --- neighboring stands look nearly identical and artificially inflate accuracy. Use \keyterm{spatial block splits} (hold out entire regions or watersheds).
+  \begin{itemize}
+    \item \emph{Built-in backtest:} train on \keyterm{2012--2022} (or spatial blocks across 2002--2022), then test hindcasting strictly backwards onto \keyterm{2002--2011} using only 2002--2011 Landsat and the 2012 VRI anchor.
+    \item Always beat the \keyterm{naive baseline} (assume 2012 VRI is unchanged and subtract elapsed years from age). Report accuracy separately for \keyterm{undisturbed} vs.\ \keyterm{disturbed} polygons.
+  \end{itemize}
+
+  \item \lead{Watch compute and storage scale.} Training on \emph{all} BC polygons ($\sim$6.8M polygons $\times$ 10+ years) is huge and redundant. A stratified sample (e.g.\ \keyterm{50k--200k polygons} balanced across BEC zones, species groups, age classes, and disturbed vs.\ undisturbed stands) trains much faster and generalizes better using gradient-boosted trees (\fn{LightGBM}, \fn{XGBoost}, \fn{CatBoost}) or a lightweight 1D-CNN/Transformer over pixel time series.
+\end{enumerate}
+
+\section{Practical Workflow}
+
+\begin{enumerate}
+  \item \lead{Pick a focused set of target outputs:} \fn{BCLCS} class, conifer/broadleaf/mixed type, \fn{CROWN\_CLOSURE}, \fn{PROJ\_HEIGHT\_1}, \fn{BASAL\_AREA}, and a disturbance flag.
+  \item \lead{Sample 50k--100k polygons} from 2002--2024 VRI, balancing disturbed and undisturbed stands and keeping \fn{REFERENCE\_YEAR}.
+  \item \lead{Extract annual Landsat C2 L2 summer composites (1984--2024)} in Google Earth Engine for those sample points/polygons (optionally adding \fn{LandTrendr} segmentation features for cleaner break-point detection).
+  \item \lead{Train a hindcasting model} (\fn{XGBoost} / \fn{LightGBM} or a temporal model) using Landsat features at target year $t$, trends $t \to t_{\text{anchor}}$, and anchor VRI features at $t_{\text{anchor}}$ (when undisturbed).
+  \item \lead{Backtest 2012 $\to$ 2002} on held-out spatial blocks and compare against the naive baseline.
+  \item \lead{Run inference only around your salmon river sites} for 1984--2001 --- far cheaper than predicting the entire province.
+\end{enumerate}
+
+\end{document}

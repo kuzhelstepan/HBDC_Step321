@@ -1,0 +1,70 @@
+{
+  "forest_pct": {
+    "mean_abs_jump_2001_to_2002": 0.0,
+    "mean_signed": 0.0
+  },
+  "conifer_pct": {
+    "mean_abs_jump_2001_to_2002": 0.0,
+    "mean_signed": 0.0
+  },
+  "broadleaf_pct": {
+    "mean_abs_jump_2001_to_2002": 0.0,
+    "mean_signed": 0.0
+  },
+  "mixed_pct": {
+    "mean_abs_jump_2001_to_2002": 0.0,
+    "mean_signed": 0.0
+  },
+  "non_treed_veg_pct": {
+    "mean_abs_jump_2001_to_2002": 0.0,
+    "mean_signed": 0.0
+  },
+  "water_pct": {
+    "mean_abs_jump_2001_to_2002": 0.0,
+    "mean_signed": 0.0
+  },
+  "non_veg_land_pct": {
+    "mean_abs_jump_2001_to_2002": 0.0,
+    "mean_signed": 0.0
+  },
+  "opening_pct": {
+    "mean_abs_jump_2001_to_2002": 0.0,
+    "mean_signed": 0.0
+  },
+  "age_mean_w": {
+    "mean_abs_jump_2001_to_2002": 2.9015463891110893,
+    "mean_signed": 0.46311821834987127
+  },
+  "age_median": {
+    "mean_abs_jump_2001_to_2002": 4.032148396843912,
+    "mean_signed": 0.8797692693667194
+  },
+  "height_mean_w": {
+    "mean_abs_jump_2001_to_2002": 0.2494440527167428,
+    "mean_signed": -0.04226409343481721
+  },
+  "height_median": {
+    "mean_abs_jump_2001_to_2002": 0.16746143333437163,
+    "mean_signed": -0.038150460234808774
+  },
+  "crown_closure_mean_w": {
+    "mean_abs_jump_2001_to_2002": 0.6456125252035133,
+    "mean_signed": -0.16254461765026296
+  },
+  "crown_closure_median": {
+    "mean_abs_jump_2001_to_2002": 0.0,
+    "mean_signed": 0.0
+  },
+  "basal_area_mean_w": {
+    "mean_abs_jump_2001_to_2002": 1.5242531542589548,
+    "mean_signed": -1.1655753611233302
+  },
+  "basal_area_median": {
+    "mean_abs_jump_2001_to_2002": 0.9104706578043168,
+    "mean_signed": -0.6150021088541773
+  },
+  "live_volume_125_mean_w": {
+    "mean_abs_jump_2001_to_2002": 12.92329857083021,
+    "mean_signed": -10.233475263271712
+  }
+}

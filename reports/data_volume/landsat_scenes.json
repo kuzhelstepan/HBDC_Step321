@@ -1,0 +1,606 @@
+{
+ "pixels_per_scene": {
+  "LT05": 60184731,
+  "LE07": 55524241,
+  "LC08": 83923921,
+  "LC09": 84015531
+ },
+ "bands_read": 7,
+ "bytes_per_pixel": 2,
+ "site_ring": {
+  "points": 93480,
+  "path_rows": 73,
+  "scenes": 20621,
+  "uncompressed_bytes": 19267570300314,
+  "by_year": [
+   {
+    "year": 1984,
+    "sensor": "LT05",
+    "scenes": 279
+   },
+   {
+    "year": 1985,
+    "sensor": "LT05",
+    "scenes": 314
+   },
+   {
+    "year": 1986,
+    "sensor": "LT05",
+    "scenes": 364
+   },
+   {
+    "year": 1987,
+    "sensor": "LT05",
+    "scenes": 316
+   },
+   {
+    "year": 1988,
+    "sensor": "LT05",
+    "scenes": 310
+   },
+   {
+    "year": 1989,
+    "sensor": "LT05",
+    "scenes": 295
+   },
+   {
+    "year": 1990,
+    "sensor": "LT05",
+    "scenes": 357
+   },
+   {
+    "year": 1991,
+    "sensor": "LT05",
+    "scenes": 328
+   },
+   {
+    "year": 1992,
+    "sensor": "LT05",
+    "scenes": 336
+   },
+   {
+    "year": 1993,
+    "sensor": "LT05",
+    "scenes": 352
+   },
+   {
+    "year": 1994,
+    "sensor": "LT05",
+    "scenes": 344
+   },
+   {
+    "year": 1995,
+    "sensor": "LT05",
+    "scenes": 401
+   },
+   {
+    "year": 1996,
+    "sensor": "LT05",
+    "scenes": 343
+   },
+   {
+    "year": 1997,
+    "sensor": "LT05",
+    "scenes": 353
+   },
+   {
+    "year": 1998,
+    "sensor": "LT05",
+    "scenes": 378
+   },
+   {
+    "year": 1999,
+    "sensor": "LT05",
+    "scenes": 357
+   },
+   {
+    "year": 1999,
+    "sensor": "LE07",
+    "scenes": 295
+   },
+   {
+    "year": 2000,
+    "sensor": "LT05",
+    "scenes": 41
+   },
+   {
+    "year": 2000,
+    "sensor": "LE07",
+    "scenes": 401
+   },
+   {
+    "year": 2001,
+    "sensor": "LT05",
+    "scenes": 132
+   },
+   {
+    "year": 2001,
+    "sensor": "LE07",
+    "scenes": 413
+   },
+   {
+    "year": 2002,
+    "sensor": "LT05",
+    "scenes": 214
+   },
+   {
+    "year": 2002,
+    "sensor": "LE07",
+    "scenes": 432
+   },
+   {
+    "year": 2003,
+    "sensor": "LT05",
+    "scenes": 378
+   },
+   {
+    "year": 2003,
+    "sensor": "LE07",
+    "scenes": 169
+   },
+   {
+    "year": 2004,
+    "sensor": "LT05",
+    "scenes": 407
+   },
+   {
+    "year": 2004,
+    "sensor": "LE07",
+    "scenes": 443
+   },
+   {
+    "year": 2005,
+    "sensor": "LT05",
+    "scenes": 414
+   },
+   {
+    "year": 2005,
+    "sensor": "LE07",
+    "scenes": 322
+   },
+   {
+    "year": 2006,
+    "sensor": "LT05",
+    "scenes": 422
+   },
+   {
+    "year": 2006,
+    "sensor": "LE07",
+    "scenes": 316
+   },
+   {
+    "year": 2007,
+    "sensor": "LT05",
+    "scenes": 387
+   },
+   {
+    "year": 2007,
+    "sensor": "LE07",
+    "scenes": 282
+   },
+   {
+    "year": 2008,
+    "sensor": "LT05",
+    "scenes": 383
+   },
+   {
+    "year": 2008,
+    "sensor": "LE07",
+    "scenes": 301
+   },
+   {
+    "year": 2009,
+    "sensor": "LT05",
+    "scenes": 421
+   },
+   {
+    "year": 2009,
+    "sensor": "LE07",
+    "scenes": 313
+   },
+   {
+    "year": 2010,
+    "sensor": "LT05",
+    "scenes": 304
+   },
+   {
+    "year": 2010,
+    "sensor": "LE07",
+    "scenes": 336
+   },
+   {
+    "year": 2011,
+    "sensor": "LT05",
+    "scenes": 313
+   },
+   {
+    "year": 2011,
+    "sensor": "LE07",
+    "scenes": 334
+   },
+   {
+    "year": 2012,
+    "sensor": "LE07",
+    "scenes": 398
+   },
+   {
+    "year": 2012,
+    "sensor": "LT05",
+    "scenes": 0
+   },
+   {
+    "year": 2013,
+    "sensor": "LC08",
+    "scenes": 447
+   },
+   {
+    "year": 2014,
+    "sensor": "LC08",
+    "scenes": 453
+   },
+   {
+    "year": 2015,
+    "sensor": "LC08",
+    "scenes": 448
+   },
+   {
+    "year": 2016,
+    "sensor": "LC08",
+    "scenes": 415
+   },
+   {
+    "year": 2017,
+    "sensor": "LC08",
+    "scenes": 429
+   },
+   {
+    "year": 2018,
+    "sensor": "LC08",
+    "scenes": 464
+   },
+   {
+    "year": 2019,
+    "sensor": "LC08",
+    "scenes": 445
+   },
+   {
+    "year": 2020,
+    "sensor": "LC08",
+    "scenes": 426
+   },
+   {
+    "year": 2021,
+    "sensor": "LC08",
+    "scenes": 432
+   },
+   {
+    "year": 2022,
+    "sensor": "LC08",
+    "scenes": 461
+   },
+   {
+    "year": 2022,
+    "sensor": "LC09",
+    "scenes": 443
+   },
+   {
+    "year": 2023,
+    "sensor": "LC08",
+    "scenes": 461
+   },
+   {
+    "year": 2023,
+    "sensor": "LC09",
+    "scenes": 443
+   },
+   {
+    "year": 2024,
+    "sensor": "LC08",
+    "scenes": 414
+   },
+   {
+    "year": 2024,
+    "sensor": "LC09",
+    "scenes": 442
+   }
+  ]
+ },
+ "polygons_sites": {
+  "points": 107000,
+  "path_rows": 106,
+  "scenes": 30999,
+  "uncompressed_bytes": 28957506164146,
+  "by_year": [
+   {
+    "year": 1984,
+    "sensor": "LT05",
+    "scenes": 422
+   },
+   {
+    "year": 1985,
+    "sensor": "LT05",
+    "scenes": 468
+   },
+   {
+    "year": 1986,
+    "sensor": "LT05",
+    "scenes": 530
+   },
+   {
+    "year": 1987,
+    "sensor": "LT05",
+    "scenes": 480
+   },
+   {
+    "year": 1988,
+    "sensor": "LT05",
+    "scenes": 470
+   },
+   {
+    "year": 1989,
+    "sensor": "LT05",
+    "scenes": 447
+   },
+   {
+    "year": 1990,
+    "sensor": "LT05",
+    "scenes": 530
+   },
+   {
+    "year": 1991,
+    "sensor": "LT05",
+    "scenes": 497
+   },
+   {
+    "year": 1992,
+    "sensor": "LT05",
+    "scenes": 518
+   },
+   {
+    "year": 1993,
+    "sensor": "LT05",
+    "scenes": 518
+   },
+   {
+    "year": 1994,
+    "sensor": "LT05",
+    "scenes": 529
+   },
+   {
+    "year": 1995,
+    "sensor": "LT05",
+    "scenes": 589
+   },
+   {
+    "year": 1996,
+    "sensor": "LT05",
+    "scenes": 526
+   },
+   {
+    "year": 1997,
+    "sensor": "LT05",
+    "scenes": 526
+   },
+   {
+    "year": 1998,
+    "sensor": "LT05",
+    "scenes": 578
+   },
+   {
+    "year": 1999,
+    "sensor": "LT05",
+    "scenes": 536
+   },
+   {
+    "year": 1999,
+    "sensor": "LE07",
+    "scenes": 444
+   },
+   {
+    "year": 2000,
+    "sensor": "LT05",
+    "scenes": 76
+   },
+   {
+    "year": 2000,
+    "sensor": "LE07",
+    "scenes": 597
+   },
+   {
+    "year": 2001,
+    "sensor": "LT05",
+    "scenes": 225
+   },
+   {
+    "year": 2001,
+    "sensor": "LE07",
+    "scenes": 615
+   },
+   {
+    "year": 2002,
+    "sensor": "LT05",
+    "scenes": 355
+   },
+   {
+    "year": 2002,
+    "sensor": "LE07",
+    "scenes": 642
+   },
+   {
+    "year": 2003,
+    "sensor": "LT05",
+    "scenes": 574
+   },
+   {
+    "year": 2003,
+    "sensor": "LE07",
+    "scenes": 248
+   },
+   {
+    "year": 2004,
+    "sensor": "LT05",
+    "scenes": 592
+   },
+   {
+    "year": 2004,
+    "sensor": "LE07",
+    "scenes": 659
+   },
+   {
+    "year": 2005,
+    "sensor": "LT05",
+    "scenes": 611
+   },
+   {
+    "year": 2005,
+    "sensor": "LE07",
+    "scenes": 456
+   },
+   {
+    "year": 2006,
+    "sensor": "LT05",
+    "scenes": 641
+   },
+   {
+    "year": 2006,
+    "sensor": "LE07",
+    "scenes": 477
+   },
+   {
+    "year": 2007,
+    "sensor": "LT05",
+    "scenes": 586
+   },
+   {
+    "year": 2007,
+    "sensor": "LE07",
+    "scenes": 428
+   },
+   {
+    "year": 2008,
+    "sensor": "LT05",
+    "scenes": 592
+   },
+   {
+    "year": 2008,
+    "sensor": "LE07",
+    "scenes": 459
+   },
+   {
+    "year": 2009,
+    "sensor": "LT05",
+    "scenes": 628
+   },
+   {
+    "year": 2009,
+    "sensor": "LE07",
+    "scenes": 458
+   },
+   {
+    "year": 2010,
+    "sensor": "LT05",
+    "scenes": 468
+   },
+   {
+    "year": 2010,
+    "sensor": "LE07",
+    "scenes": 483
+   },
+   {
+    "year": 2011,
+    "sensor": "LT05",
+    "scenes": 509
+   },
+   {
+    "year": 2011,
+    "sensor": "LE07",
+    "scenes": 495
+   },
+   {
+    "year": 2012,
+    "sensor": "LE07",
+    "scenes": 599
+   },
+   {
+    "year": 2012,
+    "sensor": "LT05",
+    "scenes": 0
+   },
+   {
+    "year": 2013,
+    "sensor": "LC08",
+    "scenes": 656
+   },
+   {
+    "year": 2014,
+    "sensor": "LC08",
+    "scenes": 677
+   },
+   {
+    "year": 2015,
+    "sensor": "LC08",
+    "scenes": 670
+   },
+   {
+    "year": 2016,
+    "sensor": "LC08",
+    "scenes": 635
+   },
+   {
+    "year": 2017,
+    "sensor": "LC08",
+    "scenes": 655
+   },
+   {
+    "year": 2018,
+    "sensor": "LC08",
+    "scenes": 673
+   },
+   {
+    "year": 2019,
+    "sensor": "LC08",
+    "scenes": 659
+   },
+   {
+    "year": 2020,
+    "sensor": "LC08",
+    "scenes": 632
+   },
+   {
+    "year": 2021,
+    "sensor": "LC08",
+    "scenes": 644
+   },
+   {
+    "year": 2022,
+    "sensor": "LC08",
+    "scenes": 688
+   },
+   {
+    "year": 2022,
+    "sensor": "LC09",
+    "scenes": 672
+   },
+   {
+    "year": 2023,
+    "sensor": "LC08",
+    "scenes": 687
+   },
+   {
+    "year": 2023,
+    "sensor": "LC09",
+    "scenes": 673
+   },
+   {
+    "year": 2024,
+    "sensor": "LC08",
+    "scenes": 627
+   },
+   {
+    "year": 2024,
+    "sensor": "LC09",
+    "scenes": 670
+   }
+  ]
+ }
+}

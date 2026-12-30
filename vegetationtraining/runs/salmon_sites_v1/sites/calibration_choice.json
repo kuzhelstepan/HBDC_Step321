@@ -1,0 +1,70 @@
+{
+  "forest_pct": {
+    "tau": 0.5,
+    "lam": 0.0
+  },
+  "conifer_pct": {
+    "tau": 0.5,
+    "lam": 0.0
+  },
+  "broadleaf_pct": {
+    "tau": 0.5,
+    "lam": 0.0
+  },
+  "mixed_pct": {
+    "tau": 0.5,
+    "lam": 0.0
+  },
+  "non_treed_veg_pct": {
+    "tau": 0.5,
+    "lam": 0.0
+  },
+  "water_pct": {
+    "tau": 0.5,
+    "lam": 0.0
+  },
+  "non_veg_land_pct": {
+    "tau": 0.5,
+    "lam": 0.0
+  },
+  "opening_pct": {
+    "tau": 0.5,
+    "lam": 0.0
+  },
+  "age_mean_w": {
+    "tau": 0.5,
+    "lam": 0.75
+  },
+  "age_median": {
+    "tau": 0.5,
+    "lam": 0.75
+  },
+  "height_mean_w": {
+    "tau": 0.5,
+    "lam": 0.5
+  },
+  "height_median": {
+    "tau": 0.5,
+    "lam": 0.25
+  },
+  "crown_closure_mean_w": {
+    "tau": 0.5,
+    "lam": 0.5
+  },
+  "crown_closure_median": {
+    "tau": 0.5,
+    "lam": 0.0
+  },
+  "basal_area_mean_w": {
+    "tau": 0.5,
+    "lam": 0.5
+  },
+  "basal_area_median": {
+    "tau": 0.5,
+    "lam": 0.25
+  },
+  "live_volume_125_mean_w": {
+    "tau": 0.5,
+    "lam": 0.5
+  }
+}

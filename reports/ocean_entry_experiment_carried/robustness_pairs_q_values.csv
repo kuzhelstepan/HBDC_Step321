@@ -1,0 +1,18 @@
+outcome,primary (adjusted),no minimum gap,pairs within 50 km,gap >= 0.4,every pair weighted equally
+forest_pct,0.3551,0.3813,0.1877,0.7786,0.8655
+veg_nonwater_pct,0.5502,0.6959,0.5687,0.7786,0.663
+tree_ratio_log,0.2991,0.3067,0.524,0.6283,0.0015
+conifer_share,0.3412,0.3813,0.1877,0.6283,0.0026
+broadleaf_share,0.4684,0.7404,0.3936,0.5332,0.0005
+opening_pct,0.5877,0.8571,0.8526,0.7786,0.0014
+height_mean_w,0.2991,0.3067,0.1877,0.3934,0.2682
+crown_closure_mean_w,0.4684,0.3813,0.3604,0.7786,0.3848
+age_mean_w,0.5502,0.6959,0.5687,0.6283,0.2682
+basal_area_mean_w,0.4684,0.4574,0.524,0.7786,0.766
+site_index_mean_w,0.2991,0.3067,0.2808,0.3934,0.0012
+live_volume_125_mean_w,0.3551,0.3813,0.3688,0.3934,0.663
+chg_forest_pct,0.5877,0.4428,0.5687,0.8771,0.5766
+chg_veg_nonwater_pct,0.6485,0.4574,0.5687,0.8283,0.3055
+chg_opening_pct,0.7688,0.7404,0.6696,0.7786,0.0667
+chg_height_mean_w,0.3412,0.3067,0.3604,0.6283,0.1614
+chg_crown_closure_mean_w,0.2991,0.3813,0.1877,0.3934,0.4945

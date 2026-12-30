@@ -1,0 +1,330 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[paper]{style/bigdata}
+
+%% Title
+\papertitle{Big Data Project: Salmon and Riparian Vegetation}{Experiment 4: Does Riparian Greenness Respond to Spawning Salmon?}
+\author[1]{Stepan Kuzhel}
+\author[1]{Ridhima}
+\author[1]{Jay Ondic}
+\affil[1]{\teamgroup{}; \teamdevelopersrole}
+\author[2]{\teamsupervisor}
+\affil[2]{\teamsupervisorrole}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Salmon-derived nutrients are thought to enrich riparian vegetation along spawning streams. We tested this against the conclusions of Dennert (2023), using independent data on @NSITES@ British Columbia rivers over 1984--2024. For each river and year we related the spawning density of chum and pink salmon per metre of river over the three preceding years to the satellite greenness (Landsat NDVI) of a 60--120~m strip at the stream edge, with a reference sample 1.2--1.7~km away. Fixed effects for river and for DFO area by year removed lasting differences between rivers, regional weather and sensor changes, so that only change within a river identified the effect. Three hypotheses and a decision rule (Holm correction, a placebo with future exposure and a circular-shift permutation test) were fixed in the code before any outcome was examined, and the estimator was validated on simulated data. The panel has @NSY@ site-years. None of the hypotheses is supported: the slope is @H1B@ NDVI per log unit of density (95\% interval @H1LO@ to @H1HI@, $p=@H1P@$), and a one-standard-deviation change in a river's own exposure moves NDVI by @PERWITHIN@. This excludes large greenness effects but cannot detect slopes below about @MDE@. The placebo gives a similar slope, so timing cannot be resolved. NDVI saturates in dense vegetation, so the null result is what the thesis predicts for a greenness index and does not test its leaf-trait findings. The analysis read @VOL_N@ extracted records (@VOL_GB@~GB), taken from about @STORED_GB@~GB of locally stored sources and @RAW_LS_N@ Landsat scenes processed in Earth Engine.
+\end{abstract}
+
+\paperkeywords{salmon-derived nutrients, riparian vegetation, Landsat NDVI, fixed-effects panel, validation, British Columbia}
+
+\section{Project context}
+\projectcontext
+\lead{How this report contributes.} The question addressed here needs a response that satellites can measure. Experiment~4 tests the first link of the chain at the stream edge, where the nutrient signal should be strongest: spawning density in the preceding years against satellite greenness (NDVI), with climate controls. It does not measure carbon storage and cannot speak to the 2051 horizon; its answer says whether stream-edge NDVI is a usable response variable for that projection.
+
+\section{Introduction}
+Salmon carry marine nitrogen into riparian zones when they spawn and die \cite{schindler2017}. Dennert (2023) \cite{dennert2023} measured the plant response on 14 central-coast streams and found higher leaf $\delta^{15}$N and larger leaves for three of four species along streams with higher spawning density, but no change in leaf greenness or percent nitrogen. Related work reports effects of salmon on fruit production \cite{siemens2020} and of experimental nutrient addition on wildflower traits \cite{dennert2023b}, and satellite studies link annual forest greenness to salmon abundance \cite{brown2020,kieran2021}.
+
+The input article is Dennert, A.\,M. (2023), \worktitle{The influence of salmon-derived nutrients in coastal plant communities}, a PhD thesis at Simon Fraser University (file \fn{etd22477.pdf}, 112 pages). It reports a carcass-addition experiment in an estuary meadow (Chapters 2--3) and a survey of riparian plants on 14 central-coast streams (Chapter 4).
+
+\lead{Task.} The task of this experiment was to \emph{validate the conclusions of that article}: to ask whether the pattern it reports at plot scale is also visible in independent data covering many rivers and four decades. The project's own data cannot reproduce leaf measurements, so the experiment checks those conclusions that have a satellite-observable counterpart and states plainly which cannot be checked (Table~\ref{tab:concl}).
+
+The project's earlier experiments (1, 2, 3 and 3b) used 3~km summaries of a forest inventory and salmon \emph{presence}. They had two weaknesses as tests of the thesis. Presence says nothing about how many fish arrive, and a 3~km box dilutes an effect that is concentrated on the stream bank. Experiment 4 addresses both: the exposure is spawning density in kilograms per metre of river, and the outcome is satellite greenness in a narrow strip at the stream, compared with a reference 1.2--1.7~km away.
+
+The experiment asks whether vegetation at the edge of a salmon stream becomes greener after years with more spawning chum and pink salmon. The three hypotheses and the decision rule are given in Section~\ref{sec:protocol}, the data and model in the rest of Materials \& Methods, and the outcome in Results and Discussion.
+
+\section{Materials \& Methods}
+
+\subsection{Hypotheses and pre-specified protocol}\label{sec:protocol}
+The protocol is stored in the header of \fn{riparian\_\allowbreak lib.py}. It was written, and the estimator validated on simulated data, before any real outcome was looked at (Table~\ref{tab:hyp}).
+
+\begin{table}[t]
+\tablestyle
+\begin{tabularx}{\columnwidth}{P{1.7cm}L}
+\toprule
+\thead{Item} & \thead{Specification} \\
+\midrule
+H1 & Greenness (NDVI) at the stream edge rises with exposure to spawning chum and pink salmon in the three preceding years. \\
+H2 & The rise is specific to the stream edge: the difference between edge NDVI and NDVI 1.2--1.7~km away rises with exposure. \\
+H3 & The response is larger in the central coast (DFO areas 6--8), where the thesis was done. \\
+Decision rule & Holm correction \cite{holm1979} over H1--H3 at 0.05 (one-sided, in the predicted direction). H1 counts as supported only if a placebo using \emph{future} exposure is not significant and a circular-shift permutation test agrees. All other models are exploratory. \\
+\bottomrule
+\end{tabularx}
+\caption{Hypotheses and decision rule.}
+\label{tab:hyp}
+\end{table}
+
+\subsection{Study design}
+The unit of analysis is a river (census site) in a year, from 1984 to 2024. Salmon records become an exposure for every river and year; Landsat points become a greenness measure for the same river-years; the two are joined into a panel and analysed with fixed-effects regressions and checks (Figure~\ref{fig:flow}).
+
+Around each site coordinate there are two rings of eight points, at 60 and 120~m (16 points, @NRING_PTS@ in total for @NSITES_ALL@ sites). The comparison sample is the outer ring of a $5\times5$ grid with 600~m spacing inside the 3~km box around the site, which is 16 points at 1.2--1.7~km (Figure~\ref{fig:geo}). The inner nine grid points are not used. The ring points lie on both banks and, depending on the stream width, partly on water or gravel; the vegetation filter in Section~\ref{sec:out} removes such pixels.
+
+\begin{figure*}[!t]
+\plotfig{wide}{figures/exp4_flow.png}
+\caption{Data flow. Salmon records become an exposure for every river and year; Landsat points become a greenness measure for the same river-years; the two are joined into a panel and analysed with fixed-effects regressions and checks.}
+\label{fig:flow}
+\end{figure*}
+
+\begin{figure*}[!t]
+\plotfig{wide}{figures/exp4_geometry.png}
+\caption{Sampling geometry. Left: the 3~km box with its 25 grid points; the 16 outer points (orange) are the far reference. Right: the 16 stream-edge points around the site coordinate (note the different scale).}
+\label{fig:geo}
+\end{figure*}
+
+\subsection{Exposure: spawning density}
+Escapement counts come from the project's cleaned NuSEDS table. For site $s$, year $\tau$ and species $k\in\{\text{chum},\text{pink}\}$, with counts flagged as outliers set to missing,
+\begin{gather*}
+D_{s,\tau}=\frac{\sum_k w_k\,E_{s,k,\tau}}{L_s},\\
+w_{\text{pink}}=1.05~\text{kg},\quad w_{\text{chum}}=3.1~\text{kg},
+\end{gather*}
+where $L_s$ is the length of the river in metres (Freshwater Atlas). A year with no chum or pink record is \emph{missing}, never zero. The exposure used in year $t$ is the mean over the three preceding years that were surveyed,
+\begin{gather*}
+D3_{s,t}=\operatorname{mean}\{D_{s,\tau}:\tau\in\{t-3,t-2,t-1\},\ \text{surveyed}\},\\
+x_{s,t}=\ln(1+D3_{s,t}).
+\end{gather*}
+Spawning in year $t$ is excluded because it occurs largely after the June--September imagery. The mean fish weights are those used in the thesis; the density is per metre of whole river rather than per metre of spawning reach, which the data do not contain.
+
+\subsection{Outcome: satellite greenness}\label{sec:out}
+Landsat Collection 2 Level-2 surface reflectance is scaled as $0.0000275\,\text{DN}-0.2$ and clipped to 0--1, with cloud, cloud shadow, dilated cloud and fill pixels masked from the QA band. For each year a median composite of all clear scenes from 1 June to 30 September is built from Landsat 5 (1984--2012), Landsat 7 (1999--2022; scan-line gaps from 2003), and Landsat 8 and 9 (2013--2024), in Google Earth Engine \cite{gorelick2017}. Values are read at each point at 30~m. NDVI is $(\text{NIR}-\text{red})/(\text{NIR}+\text{red})$; the secondary indices are the Tasseled Cap greenness (TCG \cite{crist1985}) and NDMI, $(\text{NIR}-\text{SWIR}_1)/(\text{NIR}+\text{SWIR}_1)$.
+
+For each site and year the outcome is the median NDVI of points that are vegetated (NDVI $\ge0.2$; about @VEGSHARE@\% of ring pixels in 2010) and adequately observed (at least two clear observations), and only if at least four of the 16 points qualify. The same rule gives the far-reference NDVI. Edge NDVI averages @NDVI_RING@ and far NDVI @NDVI_FAR@; the within-river standard deviation of edge NDVI is @NDVI_SD@.
+
+\subsection{Volume of data used}
+The data stored on the researcher's laptop amount to about @STORED_GB@~GB (Tables~\ref{tab:volraw} and~\ref{tab:vol}). Most of it is the annual vegetation inventory (VRI) geodatabases, @RAW_VRI_GB@~GB, which this experiment uses only for the exploratory inventory outcomes; the raw sources stored locally total @RAW_TOT_GB@~GB. The Landsat imagery is not stored: the greenness values were computed in Earth Engine from @RAW_LS_N@ Landsat scenes (@RAW_LS_PR@ WRS-2 path/rows, June--September of 1984--2024), and only the sampled values were transferred.
+
+\begin{table}[t]
+\tablestyle
+\begin{tabularx}{\columnwidth}{L r r}
+\toprule
+\thead{Raw source stored locally} & \thead{Amount} & \thead{GB} \\
+\midrule
+@RAW_ROWS@
+\midrule
+\thead{Total} & & \keyterm{@RAW_TOT_GB@} \\
+\bottomrule
+\end{tabularx}
+\caption{Raw sources stored on the researcher's laptop, as file sizes on disk. The Landsat scenes are not stored: they were processed in Earth Engine.}
+\label{tab:volraw}
+\end{table}
+
+The sampled values and extracts used for the analysis are stored as tables. The experiment reads @VOL_N@ of these records (about @VOL_M@ million) from files that take @VOL_TOTMB@~MB (@VOL_GB@~GB) on disk. Landsat point-years dominate: of the @NGRIDREAD@ grid rows read, only the outer 16 of 25 points per site, @NFARUSED@ rows, enter the far sample, so @NLSUSED@ Landsat point-years are analysed. The records are reduced to a panel of @NPANEL@ site-years, of which @NSY@ enter the main regressions.
+
+\begin{table}[t]
+\tablestyle
+\begin{tabularx}{\columnwidth}{L r r}
+\toprule
+\thead{Source} & \thead{Records} & \thead{MB} \\
+\midrule
+@VOL_ROWS@
+\midrule
+\thead{Total} & \keyterm{@VOL_N@} & \keyterm{@VOL_TOTMB@} \\
+\bottomrule
+\end{tabularx}
+\caption{Extracted tables read by the experiment (size on disk in MB). A record is one row: a salmon count, a river, a point in one year, or a site in one year.}
+\label{tab:vol}
+\end{table}
+
+\subsection{Panel}
+There are @NRINGROWS@ site-years with an edge greenness measure and @NFARROWS@ with both measures. Joining the exposure leaves @NSY@ site-years from @NSITES@ rivers; the rest lack a chum or pink record in the exposure window or a river length (typically rivers with only coho, chinook or sockeye). Exposure is zero in @ZERO@\% of these site-years, the median positive value is @DMED@~kg per metre and the 90th percentile @DP90@. The within-river standard deviation of $x$ is @XSD@ (Figure~\ref{fig:data}).
+
+\begin{figure*}[!t]
+\plotfig{full}{figures/exp4_data.png}
+\caption{The analysis sample. Left: rivers with an exposure and an outcome. Middle: distribution of positive exposure (log scale). Right: yearly means of exposure and of NDVI at the edge and far from the stream. The yearly means mix different rivers in different years and are descriptive only.}
+\label{fig:data}
+\end{figure*}
+
+\subsection{Statistical model}
+\lead{H1.} For site $s$ in year $t$,
+\[
+\text{NDVI}^{\text{edge}}_{s,t}=\beta\,x_{s,t}+\alpha_s+\gamma_{a(s),t}+\varepsilon_{s,t},
+\]
+where $\alpha_s$ is a river fixed effect (so only changes within a river identify $\beta$) and $\gamma_{a(s),t}$ is a fixed effect for the DFO area $a(s)$ in year $t$, which absorbs regional weather, sensor changes and any shared trend. The two sets of fixed effects are removed by alternating projections, then $\beta$ is estimated by least squares. Standard errors are clustered by river with the usual small-sample correction, and the $t$ distribution has $G-1$ degrees of freedom for $G$ rivers.
+
+\lead{H2.} The dependent variable is $\text{NDVI}^{\text{edge}}_{s,t}-\text{NDVI}^{\text{far}}_{s,t}$, with the same right-hand side.
+
+\lead{H3.} The model adds $\delta\,(x_{s,t}\times\text{CC}_s)$, with $\text{CC}_s=1$ in areas 6--8; the hypothesis is $\delta>0$.
+
+\lead{Multiple testing.} The three one-sided $p$-values are Holm-adjusted.
+
+\lead{Falsification.} (i) \emph{Placebo}: replace $x$ by the exposure of the three \emph{following} years. (ii) \emph{Permutation}: shift each river's exposure series circularly by a random number of years (keeping its autocorrelation), refit, and compare the observed $\beta$ with the distribution over @NPERM@ shifts; $p=(1+\#\{|\beta^\ast|\ge|\beta|\})/(1+@NPERM@)$.
+
+\lead{Exploratory checks.} Other outcomes (TCG, NDMI), previous-year exposure only, all five species, clustering by DFO area, Daymet growing-season controls, sub-periods, exposure in three dose groups, and two inventory outcomes (stand height, crown closure) from the extended vegetation panel that includes the modeled 1984--2001 years.
+
+\subsection{Validation of the method}
+No statistics package was available, so the estimator was written from scratch and tested before use. On outcomes simulated from the real exposure panel with a known river effect, area-year effect and noise: a true slope of 0.01 was recovered as 0.0098 (SD 0.0008 over six simulations) and rejected zero in all six; a true slope of 0 was rejected in none of six. The permutation test gave $p=0.90$ without an effect and $p=0.010$ (the smallest possible with 100 shifts) with one. Finally the full script was run with outcomes scrambled within each river, and returned null results.
+
+\subsection{What was run}
+Imagery was extracted from Google Earth Engine for the @NRING_PTS@ ring points for every year 1984--2024 (about 1.5 million point-years) and, to complete the far reference, for the 57{,}000 grid points for 2014--2024; extraction took about two hours in parallel processes and had no failed batches. The experiment script, the estimator library and the report builders are listed in Table~\ref{tab:params} and under Acknowledgements; the whole pipeline reproduces with the commands in handbook section 11.
+
+\begin{table}[t]
+\tablestyle
+\begin{tabularx}{\columnwidth}{P{2.5cm}L}
+\toprule
+\thead{Parameter} & \thead{Value} \\
+\midrule
+Years & 1984--2024 \\
+Edge sample & 16 points: 8 at 60~m, 8 at 120~m around the site coordinate \\
+Far sample & 16 outer points of a $5\times5$, 600~m grid inside the 3~km box \\
+Imagery window & 1 June -- 30 September, median composite, 30~m \\
+Vegetated pixel & NDVI $\ge0.2$, clear observations $\ge2$; at least 4 qualifying points per site-year \\
+Exposure & $\ln(1+D3)$, $D3$ = mean kg per m of river over $t-3..t-1$, chum + pink (1.05 and 3.1~kg) \\
+Fixed effects & river; DFO area $\times$ year \\
+Standard errors & clustered by river; $t$ with $G-1$ degrees of freedom \\
+Permutations & @NPERM@ circular shifts, seed 11 \\
+Input article & \fn{etd22477.pdf} (Dennert 2023) \\
+\bottomrule
+\end{tabularx}
+\caption{Parameters of the experiment.}
+\label{tab:params}
+\end{table}
+
+\subsection{Use of AI tools and the researcher's role}\label{sec:ai}
+\lead{Principle.} This is the researcher's study. The research questions, the data, the choice of the article to test, every go or no-go decision and the responsibility for the conclusions are the human's. Agentic AI tools were instruments that wrote code, collected data and ran analyses under the researcher's direction. They could build only on what the researcher supplied, including working code for Google Earth Engine and for meteorological data, and the investigation method the researcher selected; they changed course whenever the researcher did.
+
+\lead{Tools.} The principal AI tool was Claude Code (Anthropic), a command-line assistant running the model identified in the session as Claude Sonnet 5.5, working in the project directory with permission to read and write files, run shell commands and start background jobs. For some sub-tasks it started further instances of itself (``forks'') that ran in parallel. The tools are listed so that readers can weigh the results accordingly.
+
+\lead{What the human contributed.} Table~\ref{tab:human} lists the inputs and decisions that shaped the work and what each determined. \keyterm{Division of work.} The human directed each stage; the agent executed it (Table~\ref{tab:division}).
+
+\begin{table*}[!t]
+\tablestyle
+\begin{tabularx}{\textwidth}{P{7.2cm}L}
+\toprule
+\thead{Human input or decision} & \thead{What it determined} \\
+\midrule
+The project: salmon records, the 50{,}000-polygon training set, inventory labels, Landsat extraction, Earth Engine access, the earlier four experiments, their report and the experiment handbook. & Everything. The agent worked only with what already existed and extended it. \\
+Working code samples written by the researcher for Google Earth Engine (service-account access, Landsat Collection 2 compositing and cloud masking, riparian NDVI and EVI extraction: \fn{download\_river\_images\_pre\_s2.ipynb}, \fn{vegetation\_outcome\_earthengine.ipynb}) and for meteorological data at the sites (Open-Meteo reanalysis and Daymet: \fn{weather\_openmeteo.ipynb}, \fn{weather\_features.py}). & The foundation of the data collection. The agent adapted these samples instead of inventing the access code: the Landsat extraction reuses the researcher's authentication, scaling and cloud-mask conventions, and the climate extension imports the researcher's Daymet functions. \\
+The choice of investigation method: hindcasting inventory attributes from Landsat with a later inventory as anchor, judged by a spatial and temporal backtest against a persistence baseline with acceptance criteria; and the designs of Experiments 1, 2, 3 and 3b. & What was built and how results are judged. The agent implemented the method and proposed implementation details (for example pair-based training); it did not choose the method. \\
+The research questions: reconstruct vegetation back to 1984 and repeat Experiments 1, 2, 3 and 3b on it. & The scope and purpose of the whole hindcast work. \\
+Requirements for the workflow: restartable, pausable, with progress tracking and written instructions. & The architecture of the pipeline (checkpoints, status, pause and resume). \\
+The reference article, and the task of validating its conclusions: ``confirm or contradict''. & The purpose of Experiment 4 and the framing of its outcome. \\
+The decision to override the acceptance gate after the land-cover check was narrowly missed. & The hindcast and everything built on it exist because of this decision; the reports flag it. \\
+Questions that demanded a plain answer, such as whether the generated data had any benefit. & The benefit assessment and the finding that the generated data changed none of the answers. \\
+Asked for a new experiment on the article's hypothesis, using the accumulated and generated data, and accepted the pre-specified protocol. & Experiment 4 exists, with a protocol fixed before any outcome. \\
+Choices about transparency: separate reports, a comparison of old and new results, references, and disclosure of the AI tools. & The structure of the documents and what a reader is told. \\
+\bottomrule
+\end{tabularx}
+\caption{Human inputs and decisions, and what each determined.}
+\label{tab:human}
+\end{table*}
+
+\begin{table*}[!t]
+\tablestyle
+\begin{tabularx}{\textwidth}{P{2.6cm}P{5.6cm}L}
+\toprule
+\thead{Activity} & \thead{Human (directs and decides)} & \thead{AI agent (executes)} \\
+\midrule
+Reading the article & Chose the article as the benchmark and defined what ``validation'' means. & Extracted the text of the 112-page thesis, summarised its claims and quoted its numbers and references. \\
+Writing code & Stated the goals, requested each component, set the requirements (restart, pause, status) and supplied the working Earth Engine and meteorological code samples to build on. & About 3{,}200 lines of Python in 20 files: the pipeline, the models, the estimator, notebook generators, report builders and templates. \\
+Collecting data & Supplied the data archives and the Earth Engine credentials, wrote the working Earth Engine and meteorological access code that the extraction is based on, and authorised the use of quota. & Ran the Earth Engine extraction of Landsat composites (about 3.8 million point-years in total), the inventory extraction at 57{,}000 points for 23 years (1.3 million point-years) and the Daymet climate download for 2{,}275 rivers. \\
+Orchestrating runs & Authorised each run and decided to proceed with the hindcast after the gate was missed. & Split extraction jobs over parallel processes, ran the model runs and the notebook runs, and used two parallel sub-agents to adapt the notebooks and check that the copies reproduce the original results exactly. \\
+Designing Experiment 4 & Asked for a new experiment that tests the article's hypothesis with the accumulated and generated data; accepted the protocol and the decision rule before any outcome existed. & Proposed the hypotheses, the protocol and the falsification tests and wrote them into the code before any outcome was examined. \\
+Reporting & Chose which analyses and documents to produce, and owns the interpretation. & Computed the statistics, drew the figures, wrote the text and built the PDFs from result files. \\
+\bottomrule
+\end{tabularx}
+\caption{Division of work between the human researcher and the AI agent.}
+\label{tab:division}
+\end{table*}
+
+\lead{Responsibilities that stay with the human.} Scientific validity and the reading of the results; accepting or overriding acceptance gates; the provenance and licensing of the data; what is claimed and published; the cost and quota of the resources used; and the review of the code. The record of this work shows the researcher directing and deciding at each stage, and asking follow-up questions about intermediate results; it does not show an independent line-by-line review of the code, which is recommended before the results are relied on.
+
+\lead{Scale and speed.} Between the first run of the new pipeline and this document about four hours of elapsed time passed, most of it spent waiting for extraction jobs.
+
+\lead{Safeguards used.} Hypotheses and the decision rule were fixed before outcomes were seen; the estimator was validated on simulated data with a known effect and the whole script on scrambled outcomes; the notebook copies of Experiments 1--3b reproduced the original result files exactly when run on the original data; the original result folders were never modified; and every number in the reports is read from a result file, not typed. The pipeline is documented in the project handbook so a person can rerun it.
+
+\lead{Errors the process caught.} The record of this work includes mistakes by the agent that were found and fixed, which is the reason the checks above matter: a site-level backtest first compared predictions with partially covered official files from 2008 and 2012; a first aggregation of class probabilities performed far worse than the baseline and was replaced; two report tables had their columns swapped relative to their headers, found only by reading the rendered document; a failed LaTeX build left a stale PDF that looked current; and one regression row was labelled with the wrong coefficient.
+
+\lead{Limits and cautions.}
+\begin{itemize}
+  \item Claude Code is a hosted service: material it reads or writes in a session (code, result tables, excerpts of the article) is processed on the provider's servers. Confidential or copyrighted material should be handled accordingly.
+  \item The code has been tested by the agent but has not been reviewed line by line by a second human; it should be treated as research code.
+  \item Interpretive statements were drafted by the agent. They follow the numbers but need the authors' judgement, as does the reading of the article, whose figures were taken from automatic text extraction and one citation (Crist 1985) recalled from memory.
+  \item The agent used the project's existing Earth Engine account, which was already in restricted-quota mode; large extractions have a cost in quota and time that a human should approve.
+  \item The project directory is not under version control, so the history of changes made by the agent is not recorded. Initialising a repository and committing before further agent work is recommended.
+\end{itemize}
+
+\section{Results}
+Table~\ref{tab:results} gives the three pre-specified tests.
+
+\begin{table*}[!t]
+\tablestyle
+\tablegap{loose}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}P{5.4cm}rrrrr}
+\toprule
+\thead{Hypothesis} & \thead{Slope} & \thead{95\% interval} & \thead{$p$} & \thead{Holm} & \thead{Permutation} \\
+\midrule
+@HT@
+\bottomrule
+\end{tabular*}
+\caption{Pre-specified tests. Slopes are in NDVI per unit of $\ln(1+\text{kg/m})$; for H3 the row is the interaction.}
+\label{tab:results}
+\end{table*}
+
+\begin{itemize}
+  \item \lead{No hypothesis is supported.} H1 and H2 have small positive estimates well inside the noise, and none survives the correction. H3 has the opposite sign: the slope is @CCB@ in the central coast (@CCN@ rivers) and @ELB@ elsewhere.
+  \item \lead{Size of what is excluded.} A one-standard-deviation change in a river's own exposure moves NDVI by @PERWITHIN@ (95\% interval @CILO@\% to @CIHI@\% of its usual year-to-year variation). A slope smaller than about @MDE@ per log unit would not be detected with 80\% power.
+  \item \lead{Timing cannot be resolved.} The placebo slope (@PLB@, $p=@PLP@$) is as large as the main one, because exposure is autocorrelated; in a joint model neither past (@JB@, $p=@JBP@$) nor future (@JF@, $p=@JFP@$) exposure is distinguishable from zero.
+  \item \lead{Exploratory checks.} Nothing consistent emerges. One of about twenty models (TCG at the edge minus far) is nominally significant and would not survive any correction. The inventory outcomes show no relationship with or without the modeled years.
+\end{itemize}
+
+\begin{figure}[t]
+\plotfig{full}{figures/exp4_example.png}
+\caption{One river as an illustration (@EXNAME@, the central-coast river with the most complete record, chosen by data completeness and not by result): exposure (bars) and NDVI at the edge and far away (lines).}
+\label{fig:example}
+\end{figure}
+
+\input{inc/llm_validation}
+
+\section{Discussion}
+\lead{Outcome of the validation task.} Of the six items in Table~\ref{tab:concl}, three could not be checked with this data. Of the three that could, one agrees with the article (no greenness response), one cited result is not replicated (a salmon--greenness link within rivers over time), and one regional expectation is not supported. The article's central findings on leaf traits are therefore neither confirmed nor refuted; the experiment shows only that no greenness effect of the size a leaf-area response might produce is visible at the stream edge.
+
+\begin{table*}[!t]
+\tablestyle
+\begin{tabularx}{\textwidth}{P{7.0cm}P{3.6cm}L}
+\toprule
+\thead{Conclusion of the article} & \thead{Checkable here?} & \thead{Outcome of the validation} \\
+\midrule
+Leaf $\delta^{15}$N is higher along streams with more spawning salmon (Ch.\,2, 4) & No (no isotope data) & Not validated or contradicted. \\
+Leaves are larger on dense streams in three of four species (Ch.\,4) & Only through greenness, weakly & Not validated: no greenness response, but NDVI barely senses leaf area. \\
+Leaf greenness and percent nitrogen do not respond (Ch.\,4) & Yes, greenness & \keyterm{Agrees}: no response of satellite greenness. \\
+Nitrophilic plants are more common on productive streams (Ch.\,4) & No (no species data) & Not validated or contradicted. \\
+Salmon raise forest productivity and greenness (cited: Brown et al. 2020; Kieran et al. 2021) & Yes & \keyterm{Not replicated}: no greenness response to changes in a river's own exposure. \\
+\emph{Implied by the setting:} riparian soils in the study area are poor in nitrogen and phosphorus, so a subsidy should matter there (Ch.\,4) & Yes, regionally & Not supported: the central coast shows no stronger response. \\
+\bottomrule
+\end{tabularx}
+\caption{Conclusions of the input article and the outcome of the validation.}
+\label{tab:concl}
+\end{table*}
+
+A response in leaf area, as in the thesis, would reach NDVI only weakly: NDVI saturates in dense vegetation, and the thesis itself found no change in leaf greenness. The null result is therefore what the thesis predicts for a greenness index, and it does not test its main finding. It also shows that year-to-year changes in a river's own exposure do not change its greenness, in contrast to the between-river association of site index and canopy height seen in Experiment~3, which more plausibly reflects lasting differences between rivers.
+
+\lead{Limitations and extensions.}
+\begin{itemize}
+  \item \lead{Resolution and saturation.} Landsat pixels are 30~m, ring pixels mix vegetation, water and gravel, and NDVI saturates. Sentinel-2 (10~m, from 2015) or canopy measurements would be more sensitive.
+  \item \lead{Exposure error.} Density uses the length of the whole river and escapement estimates differ in method and quality; this biases slopes toward zero. Census sites are not the thesis's stream-bank plots.
+  \item \lead{Species and lags.} Chum and pink only in the primary test; sockeye systems were not analysed separately. A multi-year lag longer than three years was not explored.
+  \item \lead{Scope of multiple testing.} Only H1--H3 are corrected.
+\end{itemize}
+
+\section*{Conclusions}
+Over 1984--2024 and across @NSITES@ rivers, years with more spawning chum and pink salmon were not followed by greener vegetation at the stream edge: none of the three pre-specified hypotheses is supported (H1 slope @H1B@, $p=@H1P@$). Large greenness effects are excluded, small ones (below about @MDE@ per log unit) cannot be detected, and the timing of any effect cannot be resolved. Of the checkable conclusions of the input article, one agrees (no greenness response), one cited result is not replicated and one regional expectation is not supported; the leaf-trait findings are neither confirmed nor refuted. Future work could use finer imagery (Sentinel-2) or canopy measurements, spawning-reach lengths, and longer lags.
+
+\section*{Acknowledgements}
+Salmon escapement records are from the DFO NuSEDS database; vegetation inventory data from the British Columbia Vegetation Resources Inventory; imagery from USGS Landsat Collection 2 Level-2, processed in Google Earth Engine; climate controls from Daymet; river lengths from the Freshwater Atlas. [Funding and other credits to be added.]
+
+\emph{Data and code availability.} The estimator and protocol are in \fn{riparian\_\allowbreak lib.py}, the experiment in \fn{run\_riparian\_\allowbreak experiment.py}, the checks in \fn{riparian\_\allowbreak extras.py}, the ring points in \fn{vegetationtraining/\allowbreak build\_ring\_\allowbreak points.py} and this report in \fn{build\_experiment4\_\allowbreak description.py}. Outputs are in \fn{reports/riparian\_\allowbreak greenness\_\allowbreak experiment/}; the results report is \fn{riparian\_greenness\_\allowbreak experiment\_en.pdf}.
+
+\begin{thebibliography}{9}
+\bibitem{brown2020} Brown, C. J., Parker, B., Hocking, M. D., and Reynolds, J. D. (2020). Salmon abundance and patterns of forest greenness as measured by satellite imagery. \journal{Science of the Total Environment} 725:138448.
+\bibitem{crist1985} Crist, E. P. (1985). A TM Tasseled Cap equivalent transformation for reflectance factor data. \journal{Remote Sensing of Environment} 17:301--306.
+\bibitem{dennert2023} \keyref{Dennert, A. M. (2023). The influence of salmon-derived nutrients in coastal plant communities. PhD thesis, Simon Fraser University (input article, \fn{etd22477.pdf}).}
+\bibitem{dennert2023b} Dennert, A. M., Elle, E., and Reynolds, J. D. (2023). Experimental addition of marine-derived nutrients affects wildflower traits in a coastal meta-ecosystem. \journal{Royal Society Open Science} 10:221008.
+\bibitem{gorelick2017} Gorelick, N., Hancher, M., Dixon, M., Ilyushchenko, S., Thau, D., and Moore, R. (2017). Google Earth Engine: planetary-scale geospatial analysis for everyone. \journal{Remote Sensing of Environment} 202:18--27.
+\bibitem{holm1979} Holm, S. (1979). A simple sequentially rejective multiple test procedure. \journal{Scandinavian Journal of Statistics} 6:65--70.
+\bibitem{kieran2021} Kieran, C. N., Obrist, D. S., Mu\~noz, N. J., Hanly, P. J., and Reynolds, J. D. (2021). Links between fluctuations in sockeye salmon abundance and riparian forest productivity identified by remote sensing. \journal{Ecosphere} 12:e03699.
+\bibitem{schindler2017} Schindler, D. E., and Smits, A. P. (2017). Subsidies of aquatic resources in terrestrial ecosystems. \journal{Ecosystems} 20:78--93.
+\bibitem{siemens2020} Siemens, L. D., Dennert, A. M., Obrist, D. S., and Reynolds, J. D. (2020). Spawning salmon density influences fruit production of salmonberry (\species{Rubus spectabilis}). \journal{Ecosphere} 11:e03282.
+\end{thebibliography}
+
+\end{document}

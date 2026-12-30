@@ -1,0 +1,18 @@
+outcome,outcome,primary (adjusted),pre-1984 exposure,continuous presence (+0.3),matched pairs <= 50 km,stricter classes (95 / 70 %),entry: watershed code only,entry: inlet groups 25 km
+forest_pct,Forest cover (%),0.088,-0.06,0.052,-0.078,0.051,0.043,0.082
+veg_nonwater_pct,Vegetated non-water (%),0.104,-0.082,-0.001,0.036,0.024,0.086,0.129
+tree_ratio_log,Tree : non-tree (log),-0.3,-0.206,-0.183,-0.131,-0.299,-0.347,-0.306
+conifer_share,Conifer share of forest (%),-0.092,-0.242,-0.068,-0.031,-0.117,-0.1,-0.108
+broadleaf_share,Broadleaf share of forest (%),0.14,0.157,0.095,0.201,0.117,0.151,0.149
+opening_pct,Openings (%),0.151,-0.039,0.083,0.225,0.14,0.189,0.134
+height_mean_w,Canopy height (m),0.375,0.425,0.164,0.566,0.213,0.407,0.3
+crown_closure_mean_w,Crown closure (%),-0.104,-0.047,-0.057,-0.184,-0.156,-0.155,-0.124
+age_mean_w,Stand age (yr),-0.011,-0.045,-0.027,0.276,-0.123,-0.031,-0.098
+basal_area_mean_w,Basal area,0.095,0.091,0.054,0.282,-0.016,0.081,0.05
+site_index_mean_w,Site index,0.295,0.279,0.181,0.382,0.287,0.341,0.32
+live_volume_125_mean_w,Live volume,0.198,0.254,0.102,0.329,0.127,0.19,0.172
+chg_forest_pct,Change: Forest cover (%),0.131,0.161,0.1,0.241,0.226,0.21,0.204
+chg_veg_nonwater_pct,Change: Vegetated non-water (%),0.023,-0.01,0.027,0.072,0.086,-0.007,-0.026
+chg_opening_pct,Change: Openings (%),0.212,0.186,0.068,0.07,0.187,0.18,0.203
+chg_height_mean_w,Change: Canopy height (m),-0.343,-0.181,-0.138,-0.374,-0.242,-0.321,-0.241
+chg_crown_closure_mean_w,Change: Crown closure (%),-0.243,-0.331,-0.073,-0.12,-0.193,-0.186,-0.155

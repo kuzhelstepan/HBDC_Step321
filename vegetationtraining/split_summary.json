@@ -1,0 +1,45 @@
+{
+  "anchor_year": 2012,
+  "n_samples": 50000,
+  "min_area_ha": 1.0,
+  "opening_frac_target": 0.35,
+  "opening_count": 17500,
+  "spatial_block_m": 50000.0,
+  "n_spatial_blocks": 440,
+  "split_counts": {
+    "train": 34112,
+    "test": 8099,
+    "val": 7789
+  },
+  "cover_counts": {
+    "TC": 22890,
+    "non_treed_veg": 12825,
+    "TM": 6085,
+    "TB": 4928,
+    "non_veg_land": 2693,
+    "water": 577,
+    "other": 2
+  },
+  "bec_counts": {
+    "SBS": 7887,
+    "BWBS": 7272,
+    "ESSF": 6100,
+    "CWH": 5937,
+    "ICH": 5025,
+    "IDF": 4609,
+    "MS": 3469,
+    "SBPS": 2838,
+    "SWB": 2193,
+    "MH": 1842,
+    "OTHER": 1304,
+    "BAFA": 797,
+    "CMA": 727
+  },
+  "age_counts": {
+    "old_gt_100": 18684,
+    "mature_31_100": 16278,
+    "young_0_30": 9010,
+    "non_treed": 6028
+  },
+  "elapsed_s": 25.5
+}

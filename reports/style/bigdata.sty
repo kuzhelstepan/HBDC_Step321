@@ -1,0 +1,159 @@
+%% bigdata.sty -- shared style for the Big Data Project reports.
+%%
+%% Documents contain content and semantic macros only; every formatting decision lives here.
+%%   \usepackage[paper]{style/bigdata}    two-column Letter paper (Experiment 4 description, hindcast summary)
+%%   \usepackage[report]{style/bigdata}   single-column A4 report with green accent (all other reports)
+%% (the poster look is in bigdata-poster.sty)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/bigdata}[2026/12/30 shared style for the Big Data Project documents]
+
+\newif\ifbd@paper
+\newif\ifbd@sansheads
+\DeclareOption{paper}{\bd@papertrue}
+\DeclareOption{report}{\bd@paperfalse}
+\DeclareOption{sansheads}{\bd@sansheadstrue}   % table headers in bold sans (older reports)
+\ExecuteOptions{report}
+\ProcessOptions\relax
+
+%% ---------------------------------------------------------------- packages, fonts, page, headings
+%% (load order matters: it reproduces the original preambles page for page)
+\ifbd@paper
+  \RequirePackage{fontspec}
+  \setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]
+  \setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf,BoldItalicFont=texgyreheros-bolditalic.otf]
+  \setmonofont{texgyrecursor-regular.otf}[BoldFont=texgyrecursor-bold.otf,Scale=0.88]
+  \RequirePackage[english]{babel}
+  \RequirePackage[letterpaper,top=2.4cm,bottom=2.2cm,left=1.9cm,right=1.9cm,columnsep=0.75cm]{geometry}
+  \RequirePackage{amsmath}
+  \RequirePackage{graphicx}
+  \RequirePackage{booktabs}
+  \RequirePackage{tabularx}
+  \RequirePackage{array}
+  \RequirePackage{xcolor}
+  \RequirePackage{float}
+  \RequirePackage{enumitem}
+  \RequirePackage{microtype}
+  \RequirePackage{longtable}
+  \RequirePackage{needspace}
+    \RequirePackage[font=small,labelfont=bf]{caption}
+  \RequirePackage[colorlinks=true,allcolors=blue!55!black]{hyperref}
+  \RequirePackage{authblk}
+\else
+  \RequirePackage[margin=2cm]{geometry}
+  \RequirePackage{fontspec}
+  \RequirePackage{microtype}
+  \RequirePackage{booktabs}
+  \RequirePackage{tabularx}
+  \RequirePackage{longtable}
+  \RequirePackage{array}
+  \RequirePackage{amsmath}
+  \RequirePackage{enumitem}
+  \RequirePackage{xcolor}
+  \RequirePackage{titlesec}
+  \RequirePackage{graphicx}
+  \RequirePackage{float}
+  \RequirePackage{needspace}
+  \RequirePackage{pdflscape}
+    \RequirePackage[font=small,labelfont={bf,sf},textfont=it]{caption}
+  \RequirePackage[hidelinks]{hyperref}
+  \setmainfont{PT Serif}
+  \setsansfont{PT Sans}
+  \setmonofont{PT Mono}[Scale=0.86]
+\fi
+
+%% ---------------------------------------------------------------- palette
+\definecolor{accent}{HTML}{1B4D3E}
+\definecolor{muted}{HTML}{55606E}
+\definecolor{bordercol}{HTML}{CBD5D0}
+\definecolor{calloutbg}{HTML}{F2F6F4}
+\definecolor{rowtint}{HTML}{F2F6F4}
+
+%% ---------------------------------------------------------------- look-specific spacing and title blocks
+\ifbd@paper
+  \setlist[itemize]{itemsep=0.12em,topsep=0.25em,leftmargin=1.2em,parsep=0pt}
+  \setlist[enumerate]{itemsep=0.12em,topsep=0.25em,leftmargin=1.4em,parsep=0pt}
+  \setlength{\parskip}{0.3em}
+  \setlength{\parindent}{0pt}
+  \setlength{\emergencystretch}{2em}
+  \renewcommand{\arraystretch}{1.12}
+  \renewcommand\Authfont{\normalsize}
+  \renewcommand\Affilfont{\small\itshape}
+  \newcommand{\paperkeywords}[1]{\par\noindent\textbf{Keywords:} #1\par\medskip}
+  % \papertitle[subtitle]{kicker}{title}: title block of a paper
+  \newcommand{\papertitle}[3][]{%
+    \title{\normalfont\normalsize\textsc{#2}\\[10pt]\huge #3\\%
+      \ifx\relax#1\relax\else\large #1\\\fi}}
+\else
+  \titleformat{\section}{\sffamily\Large\bfseries\color{accent}}{\thesection.}{0.5em}{}[\vspace{-0.4em}{\color{bordercol}\titlerule[0.8pt]}]
+  \titleformat{\subsection}{\sffamily\large\bfseries\color{accent}}{\thesubsection.}{0.4em}{}
+  \setlist[itemize]{itemsep=0.22em,topsep=0.3em,leftmargin=1.4em}
+  \setlist[enumerate]{itemsep=0.28em,topsep=0.35em,leftmargin=1.6em}
+  \setlength{\parindent}{0pt}
+  \setlength{\parskip}{0.48em}
+  \setlength{\emergencystretch}{3em}
+  \renewcommand{\arraystretch}{1.18}
+  % \callout{...}: shaded summary box
+  \newcommand{\callout}[1]{\par\noindent\colorbox{calloutbg}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep}\small #1\end{minipage}}\par}
+  % \reporttitle{title}{subtitle}{date or meta line}: title block of a report
+  \newcommand{\reporttitle}[3]{%
+    \begin{center}
+      {\sffamily\Huge\bfseries\color{accent} #1}\\[0.35em]
+      {\sffamily\large\color{muted} #2}\\[0.45em]
+      {\small\color{muted} #3}
+    \end{center}
+    \vspace{0.3em}
+    {\color{accent}\hrule height 1.2pt}
+    \vspace{0.7em}}
+\fi
+
+%% ---------------------------------------------------------------- semantic text macros
+\newcommand{\fn}[1]{\texttt{#1}}                 % file, path, code or variable name
+\newcommand{\lead}[1]{\textbf{#1}}               % run-in heading at the start of a paragraph or list item
+\newcommand{\keyterm}[1]{\textbf{#1}}            % emphasised word, number or verdict inside running text or a table cell
+\ifbd@sansheads
+  \newcommand{\thead}[1]{{\sffamily\bfseries #1}}   % table header cell (and total rows)
+\else
+  \newcommand{\thead}[1]{\textbf{#1}}              % table header cell (and total rows)
+\fi
+\newcommand{\hl}[1]{\textbf{#1}}                 % highlighted value: significant, improved or best
+\newcommand{\keyref}[1]{\textbf{#1}}             % the reference article in the bibliography
+\newcommand{\journal}[1]{\emph{#1}}              % journal or venue name
+\newcommand{\worktitle}[1]{\emph{#1}}            % title of a thesis, book or report
+\newcommand{\species}[1]{\emph{#1}}              % Latin species name
+\newcommand{\unjustified}{\raggedright}          % ragged-right text where justification looks bad
+
+%% ---------------------------------------------------------------- tables
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}   % fixed-width, ragged-right column
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}          % stretching, ragged-right column
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}           % stretching, right-aligned column
+\newcolumntype{C}{>{\centering\arraybackslash}X}          % stretching, centred column
+\newcolumntype{M}[1]{>{\centering\arraybackslash}p{#1}}    % fixed-width, centred column
+\newcolumntype{G}{@{\hspace{0.9em}}}                          % wider gap between columns
+\newcommand{\tablestyle}{\centering\small}                  % standard table
+\newcommand{\tablestylefine}{\centering\footnotesize}       % dense table
+\newcommand{\bd@gap@tight}{3pt}
+\newcommand{\bd@gap@snug}{3.5pt}
+\newcommand{\bd@gap@loose}{4pt}
+\newcommand{\tablegap}[1]{\setlength{\tabcolsep}{\csname bd@gap@#1\endcsname}}   % tight | snug | loose
+
+%% ---------------------------------------------------------------- figures
+\newcommand{\bd@figw@full}{1}
+\newcommand{\bd@figw@wide}{0.96}
+\newcommand{\bd@figw@large}{0.85}
+\newcommand{\bd@figw@medium}{0.82}
+\newcommand{\bd@figw@compact}{0.8}
+\newcommand{\bd@figw@inset}{0.92}
+\newcommand{\bd@figw@small}{0.62}
+% \plotfig{size}{file} (centred): full | wide | large | inset | medium | compact | small, as a share of the line width
+\newcommand{\plotfig}[2]{\centering\includegraphics[width=\csname bd@figw@#1\endcsname\linewidth]{#2}}
+
+%% ---------------------------------------------------------------- notes, appendix, wide tables
+\newcommand{\tablenote}[1]{\par\smallskip{\small\color{muted} #1}}          % source or explanation line under a table
+\newcommand{\fitwidth}[1]{\noindent\resizebox{\textwidth}{!}{#1}}                % scale a wide table to the text width
+\newcommand{\fitwidthspaced}[1]{\par\vspace{0.5em}\fitwidth{#1}}                   % same, with space above
+\newenvironment{densetable}{\par\vspace{0.5em}\small\setlength{\tabcolsep}{4.5pt}}{\par\vspace{1em}}   % small table block with a wider column gap
+\newcommand{\appendixstyle}{\small\sloppy}                                  % small, loosely justified text for appendix sections
+\newcommand{\longtablestyle}{\small}                                        % text size inside a long table
+
+%% project identity (topic, research questions, team): shared by all documents
+\RequirePackage{style/bigdata-project}

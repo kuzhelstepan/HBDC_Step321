@@ -1,0 +1,573 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[paper]{style/bigdata}
+
+%% Title
+\papertitle[Experiments 1, 2, 3 and 3b on a Longer Record]{Big Data Project: Salmon and Riparian Vegetation}{Does Vegetation Depend on Salmon?}
+
+\author[1]{Stepan Kuzhel}
+\author[1]{Ridhima}
+\author[1]{Jay Ondic}
+\affil[1]{\teamgroup{}; \teamdevelopersrole}
+\author[2]{\teamsupervisor}
+\affil[2]{\teamsupervisorrole}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Vegetation records for British Columbia's salmon census sites cover only 2002--2024, while salmon records reach back to 1950. The primary goal of this study is to validate, in the sense of Dennert (2023), the dependence of vegetation on salmon, using independent, larger-scale data on 2{,}280 census sites. We repeat four earlier experiments over 1984--2024 instead of 2002--2024: forecasts of vegetation with and without salmon-history features (Experiments 1 and 2) and comparisons of rivers with consistent and with intermittent salmon at the same ocean entry (Experiments 3 and 3b). The answer does not change. Salmon history adds little to forecasts and no consistent dependence appears; Experiment 3 effects correlate 0.98 with the original, and all 17 of 17 keep their sign. The longer record is not new evidence: a control panel that holds the 2002 values flat before 2002 reproduces 76\% of the change in Experiment 3. The supplementary task supplies the missing years. A LightGBM model, trained on 50{,}000 sampled polygons, predicts earlier attributes of the vegetation resources inventory (VRI) from Landsat composites and a later inventory year. On held-out areas and earlier years it beats copying the later inventory back for all eight targets (crown-closure error reduced by 29\%, height by 30\%), whereas land cover improves only slightly (macro-F1 0.729 to 0.751). Applied to a 25-point grid in each site box, the model yields an extended panel of 93{,}480 site-years (41{,}040 modeled, 52{,}440 observed). On held-out sites it improves only stand-structure variables (8 of 17 summaries, error reduced by 2--10\%); the remaining 9 variables, including all cover shares, are held at their 2002 values. For the salmon questions the reconstruction has essentially no benefit beyond a small gain in canopy-height forecasts; it is useful at point and polygon level and for stand structure.
+\end{abstract}
+
+\paperkeywords{salmon, riparian vegetation, vegetation resources inventory, Landsat, hindcast, LightGBM, British Columbia}
+
+%% ------------------------------------------------------------------ Introduction
+\section{Project context}
+\projectcontext
+\lead{How this report contributes.} The question addressed here uses earlier-year escapement and climate, which needs long, consistent vegetation series. This report extends the vegetation record of the salmon sites from 2002--2024 back to 1984 and repeats the earlier experiments on it, to see whether a longer record changes the answer. It does not model carbon storage or project to 2051.
+
+\section{Introduction}
+
+\lead{Primary goal.} The goal of this work is to validate, with independent and larger-scale data, the dependence of vegetation on salmon of the kind described by Dennert (2023) \cite{dennert2023} in a thesis on salmon-derived nutrients in coastal plant communities: whether vegetation near salmon streams differs, or develops differently, where more salmon spawn. The project's data are satellite and inventory records of 2{,}280 census sites, not leaf measurements, so the test concerns the structure and cover of vegetation; the direct test of the thesis's checkable conclusions on satellite greenness is Experiment~4 \cite{exp4report}. The four experiments ask whether salmon history improves forecasts of vegetation (Experiments 1 and 2) and whether rivers with consistent and with intermittent salmon at the same ocean entry differ in vegetation (Experiments 3 and 3b). An earlier report \cite{earlier} answered these questions with salmon records from 1950--2024 but vegetation only for 2002--2024.
+
+\lead{Supplementary task.} To lengthen the vegetation record, this work reconstructs vegetation for 1984--2001 from Landsat, repeats the four experiments over 1984--2024, and measures how much the added years change the answers. The reconstruction is modeled data, so its own quality is also tested and reported.
+
+\lead{Structure.} Section~\ref{sec:methods} describes the data, the primary task (experiments and panels), the supplementary task (hindcast model and its application to the salmon sites) and the use of AI tools. Section~\ref{sec:results} reports the repeated experiments (Section~\ref{sec:exp}) and their comparison with the originals (Section~\ref{sec:diff}), followed by the hindcast (Sections~\ref{sec:model} and~\ref{sec:sites}) and its benefit (Section~\ref{sec:benefit}). Section~\ref{sec:discussion} asks whether the reconstruction helped the experiments and lists the limitations.
+
+\lead{Scope.} The output of the supplementary task is a modeled, VRI-like reconstruction, not an official inventory product. It cannot recover exact old-growth ages, species composition, or volume where optical sensors saturate.
+
+%% ------------------------------------------------------------------ Materials & Methods
+\section{Materials \& Methods}\label{sec:methods}
+
+\subsection{Data}\label{sec:data}
+\begin{itemize}
+  \item \lead{Salmon, sites and climate.} Salmon records, site attributes, site selection (Experiment~2 still selects the same 205 rivers) and the ocean-entry groups are those of the original experiments \cite{earlier}. Climate is Daymet 1981--2024 (one continuous series per river) instead of 1999--2024, so features exist for the added years; anomalies still use each river's 2002--2011 normal.
+  \item \lead{Sample.} 50{,}000 representative points of BC VRI polygons, stratified by biogeoclimatic zone, cover type and age class, with 35\% openings. Points are split into train, validation and test sets by $50\times50$~km blocks (440 blocks, no block in two sets), so held-out points are far from training points.
+  \item \lead{Labels.} Annual VRI attributes at each point, 2002--2024 (99.5\% of point-years matched). Attributes: land cover (treed, non-treed, land, water), cover detail (conifer, broadleaf, mixed, \dots), opening flag, crown closure, height, basal area, live volume and stand age.
+  \item \lead{Imagery.} Landsat Collection~2 Level-2 June--September median composites, 1984--2024 (Landsat 5, 7, 8 and 9): six reflectance bands, NDVI, NBR, NDMI, three Tasseled Cap indices \cite{crist1985} and the number of clear observations, extracted at each point with Google Earth Engine \cite{gorelick2017}.
+\end{itemize}
+
+\lead{Volume of data used.} The data stored on the researcher's laptop amount to about 296~GB (Tables~\ref{tab:volraw} and~\ref{tab:vol}). Most of it is the annual VRI geodatabases, 295~GB; the raw sources stored locally total 296~GB. The Landsat imagery is not stored: the features were computed in Earth Engine from 30{,}999 Landsat scenes (106 WRS-2 path/rows, June--September of 1984--2024), and only the sampled values were transferred. The sampled values and extracts used for the analysis are stored as tables. The modelling and the experiments read 7{,}414{,}556 of these records (about 7.4 million) from files that take 466.0~MB (0.47~GB) on disk. Most are point-years: one point in one year, with its Landsat bands or its VRI attributes.
+
+\begin{table}[t]
+\tablestylefine
+\begin{tabularx}{\columnwidth}{L r r}
+\toprule
+\thead{Raw source stored locally} & \thead{Amount} & \thead{Size (GB)} \\
+\midrule
+Annual VRI geodatabases, 2002--2024 & 140 files & 294.8 \\
+NuSEDS workbooks and census-site tables & 6 files & 0.1 \\
+Daymet daily climate downloads, 1981--2024, per river & 4{,}555 files & 0.6 \\
+\midrule
+\thead{Total} & & \keyterm{296} \\
+\bottomrule
+\end{tabularx}
+\caption{Raw sources stored on the researcher's laptop, as file sizes on disk. The Landsat scenes are not stored: they were processed in Earth Engine.}
+\label{tab:volraw}
+\end{table}
+
+\begin{table}[t]
+\tablestylefine
+\begin{tabularx}{\columnwidth}{L r r}
+\toprule
+\thead{Source} & \thead{Records} & \thead{Size on disk (MB)} \\
+\midrule
+50,000 sampled polygon points & 50{,}000 & 4.0 \\
+Landsat at the 50,000 points, 1984--2024 & 2{,}050{,}000 & 118.1 \\
+VRI labels at the 50,000 points, 2002--2024 & 1{,}150{,}000 & 51.0 \\
+Landsat at the 25-point site grids, 1984--2024 & 2{,}337{,}000 & 131.6 \\
+VRI labels at the site grids, 2002--2024 & 1{,}311{,}000 & 38.7 \\
+Official VRI site summaries, 2002--2024 & 52{,}440 & 4.3 \\
+Growing-season climate, site-years & 93{,}275 & 25.8 \\
+NuSEDS escapement records (cleaned, all species) & 203{,}396 & 2.5 \\
+Experiment tables (original, extended, carried-flat panels) & 167{,}445 & 89.8 \\
+\midrule
+\thead{Total} & \keyterm{7{,}414{,}556} & \keyterm{466.0} \\
+\bottomrule
+\end{tabularx}
+\caption{Extracted tables read by the work. A record is one row: a point in one year, a site in one year, a river, or a salmon count. Experiment tables are counted once per panel.}
+\label{tab:vol}
+\end{table}
+
+\lead{The labels are lagged.} VRI annual files are not new surveys each year: the median survey year behind a label is 1991 in the 2002 file and 1998 in the 2012 file, and attributes are projected forward. Between 2002 and 2024 the opening status changes from non-opening to opening at 3{,}967 points and from opening to non-opening at 6{,}676. Evaluation reports label vintage separately for this reason.
+
+\subsection{Primary task: the repeated experiments}\label{sec:mm-primary}
+The task is to repeat Experiments 1, 2, 3 and 3b on the longer vegetation record and ask whether the dependence of vegetation on salmon, or its absence, changes. The vegetation panel is the observed VRI for 2002--2024 joined to the reconstruction for 1984--2001 that is built by the supplementary task (Sections~\ref{sec:mm-model} and~\ref{sec:mm-sites}).
+
+\lead{Experiments 1 and 2.} Experiment 1 (all rivers, 93{,}480 site-years from 2{,}280 sites; original 52{,}440) and Experiment 2 (the 205 rivers with a significant change in salmon presence, 8{,}405 site-years; original 4{,}715) forecast vegetation one year and three years ahead from vegetation, climate and site features, and test whether adding salmon-history features helps (S4 versus S3). They keep the same split: train $t\le2011$, validate 2012--2016, test 2017 onward, plus spatial block cross-validation. The test rows are the same in all panels, so differences in the temporal test come only from the training years and features.
+
+\lead{Experiments 3 and 3b.} Experiment 3 compares rivers with consistently present and with intermittent salmon at the same ocean entry: the comparison set is unchanged, 602 sites in the groups where both presence classes occur, and the adjusted models use 586 sites in 53 groups. Experiment 3b compares pairs of rivers with significantly different presence; pair selection uses salmon records only, so it is identical in all panels: 19{,}716 pairs tested in 287 entries, 3{,}956 with $q<0.05$, and 3{,}708 pairs in 73 entries (756 rivers) with a presence gap of at least 0.2; the higher-presence river has fish in 96\% of common years and the lower in 46\%. Experiments 3 and 3b average levels over all panel years and measure change from the first three panel years (1984--86) to 2022--24; the pre-exposure robustness variant uses salmon years before 1984.
+
+\lead{Three panels.} Three panels are compared on identical sites, salmon records and (for Experiments 1 and 2) test rows: the \emph{original} 2002--2024 panel, the \emph{carried-flat control} (1984--2024, every variable held at its 2002 official value before 2002, extended climate) and the \emph{extended} panel (1984--2024 with modeled stand structure). The change from original to extended splits into two parts: original to control (extra years of constant values and the extended climate) and control to extended (the modeled changes). If the second part is small, the extended data add no information beyond the first.
+
+\subsection{Supplementary task: the hindcast model}\label{sec:mm-model}
+The task is \emph{anchor-aware}. An example is a triple (polygon, target year $t$, anchor year $a>t$), and the model predicts the VRI attribute in year $t$ from:
+\begin{itemize}
+  \item Landsat in year $t$ and in $t\pm1$, $t\pm2$ (current values, changes, ranges);
+  \item Landsat in the anchor year and the differences anchor minus target, plus minima, maxima and timing of the minimum of NDVI and NBR in all years from $t$ to $a$ (to detect disturbance between the two years);
+  \item the VRI attributes of the anchor year, the years between $t$ and $a$, the anchor stand age rolled back by that many years, and the age of the survey behind the anchor label;
+  \item the Landsat sensor group and the number of clear observations.
+\end{itemize}
+In total 102 features. Year, coordinates and the 2012-based sampling strata are not features, so the model cannot memorize places or calendar years. Eight targets: land cover, cover detail, opening flag, crown closure, height, basal area, live volume and stand age. Two examples per polygon and target year are drawn, with one anchor always in 2012 or later.
+
+\lead{Training and validation.}
+\begin{itemize}
+  \item \lead{Algorithm.} LightGBM gradient boosting \cite{ke2017}; learning rate 0.05, 63 leaves, minimum 100 samples per leaf, 80\% row and feature sampling, up to 800 rounds with early stopping after 50 rounds without improvement on the validation set. Classification uses log-loss, regression an L1 loss.
+  \item \lead{Backtest model.} Trained on target years 2012--2023 with anchors in later years (712{,}519 training and 162{,}831 validation rows for land cover). It is scored on \emph{test-block} points for target years 2002--2011 with anchors 2012--2024. This tests prediction into the past, in unseen places, over distances of 1 to 22 years, although training saw at most 12.
+  \item \lead{Baseline.} Persistence: copy the anchor-year value back (and subtract the elapsed years from age). Every model and the baseline are scored on the same rows.
+  \item \lead{Final model.} Retrained on all target years 2002--2023 (1{,}352{,}410 training and 306{,}473 validation rows), which adds Landsat 5 and 7 years to the training imagery. It is the model used to generate historical data.
+\end{itemize}
+
+\lead{Generating the history of the 50{,}000 polygons.} For every polygon and year 1984--2001 the final model predicts all eight targets from that year's Landsat, the 2002 VRI and the 2002 Landsat (anchor year 2002, up to 18 years back). Regression outputs are clipped to the range seen in training. Stand age is rolled back from the 2002 age and set to missing where the model predicts an opening. Species, site index and stem counts are carried from 2002. Each row has a quality flag: \emph{ok} (59\% of rows), \emph{extrapolation\_old\_growth} (31\%, rolled-back age above 100 years), \emph{low\_clear\_obs} (4\%), \emph{disturbance\_uncertain} (3\%) and \emph{anchor\_mismatch} (2.6\%).
+
+\subsection{Supplementary task: historical data for the salmon sites}\label{sec:mm-sites}
+The site summaries used by the experiments are area-weighted statistics of VRI polygons in a $3\times3$~km box around each of the 2{,}280 sites. The model works at points, so each box gets a grid of $5\times5$ points at 600~m spacing (57{,}000 points). For these points the pipeline extracted Landsat composites for 1984--2024 (1.2\% missing) and the observed VRI for 2002--2024 (94.5\% of point-years matched).
+
+\lead{Aggregation and calibration.} At every point the final model predicts the state in each year 1984--2001 from the 2002 VRI. Shares are computed from predicted classes: a point keeps its 2002 class unless the model is more than a threshold $\tau$ confident in another. Stand statistics are means or medians over the points that were stand points in 2002. The estimated change from 2002 is multiplied by a shrinkage weight $\lambda$ and added to the \emph{official} 2002 summary, so the series is continuous with the official one and carries no grid sampling offset. After calibration the mean absolute jump between 2001 and 2002 is at most 12.92 units for any variable.
+
+\lead{Site-level validation.} The model trained on 2012--2023 targets predicts 2002--2011 at the site grid from the 2013 VRI (2013 is the first later year with complete coverage), and the result is compared with the official site summary of that year. The choice of $\tau$ and $\lambda$ for every variable uses sites with even identifiers; the scores are for the odd-identifier sites that played no part in the choice. The comparison is against persistence, i.e.\ carrying the 2013 official summary back.
+
+\subsection{Use of AI tools and the researcher's role}\label{sec:ai}
+\lead{Principle.} This is the researcher's study. The research questions, the data, the choice of the article to test, every go or no-go decision and the responsibility for the conclusions are the human's. Agentic AI tools were instruments that wrote code, collected data and ran analyses under the researcher's direction. They could build only on what the researcher supplied, including working code for Google Earth Engine and for meteorological data, and the investigation method the researcher selected; they changed course whenever the researcher did.
+
+\lead{What the human contributed.} Table~\ref{tab:human} lists the inputs and decisions that shaped the work and what each determined.
+
+\begin{table*}[!t]
+\tablestylefine
+\begin{tabularx}{\textwidth}{P{0.36\textwidth}L}
+\toprule
+\thead{Human input or decision} & \thead{What it determined} \\
+\midrule
+The project: salmon records, the 50{,}000-polygon training set, inventory labels, Landsat extraction, Earth Engine access, the earlier four experiments, their report and the experiment handbook. & Everything. The agent worked only with what already existed and extended it. \\
+Working code samples written by the researcher for Google Earth Engine (service-account access, Landsat Collection 2 compositing and cloud masking, riparian NDVI and EVI extraction: \fn{download\_river\_images\_pre\_s2.ipynb}, \fn{vegetation\_outcome\_earthengine.ipynb}) and for meteorological data at the sites (Open-Meteo reanalysis and Daymet: \fn{weather\_openmeteo.ipynb}, \fn{weather\_features.py}). & The foundation of the data collection. The agent adapted these samples instead of inventing the access code: the Landsat extraction reuses the researcher's authentication, scaling and cloud-mask conventions, and the climate extension imports the researcher's Daymet functions. \\
+The choice of investigation method: hindcasting inventory attributes from Landsat with a later inventory as anchor, judged by a spatial and temporal backtest against a persistence baseline with acceptance criteria; and the designs of Experiments 1, 2, 3 and 3b. & What was built and how results are judged. The agent implemented the method and proposed implementation details (for example pair-based training); it did not choose the method. \\
+The research questions: reconstruct vegetation back to 1984 and repeat Experiments 1, 2, 3 and 3b on it. & The scope and purpose of the whole hindcast work. \\
+Requirements for the workflow: restartable, pausable, with progress tracking and written instructions. & The architecture of the pipeline (checkpoints, status, pause and resume). \\
+The decision to override the acceptance gate after the land-cover check was narrowly missed. & The hindcast and everything built on it exist because of this decision; the reports flag it. \\
+Questions that demanded a plain answer, such as whether the generated data had any benefit. & The benefit assessment and the finding that the generated data changed none of the answers. \\
+Later supplied a reference article, asked for its conclusions to be validated, and asked for a new experiment on its hypothesis using the accumulated and generated data. & Experiment 4 and its framing as a validation, reported separately. \\
+Choices about transparency: separate reports, a comparison of old and new results, references, and disclosure of the AI tools. & The structure of the documents and what a reader is told. \\
+\bottomrule
+\end{tabularx}
+\caption{Human inputs and decisions, and what each determined.}
+\label{tab:human}
+\end{table*}
+
+\lead{Tools.} The principal AI tool was Claude Code (Anthropic), a command-line assistant running the model identified in the session as Claude Sonnet 5.5, working in the project directory with permission to read and write files, run shell commands and start background jobs. For some sub-tasks it started further instances of itself (``forks'') that ran in parallel. The tools are listed so that readers can weigh the results accordingly.
+
+\lead{Division of work.} The human directed each stage; the agent executed it (Table~\ref{tab:division}).
+
+\begin{table*}[!t]
+\tablestylefine
+\begin{tabularx}{\textwidth}{P{0.11\textwidth}P{0.3\textwidth}L}
+\toprule
+\thead{Activity} & \thead{Human (directs and decides)} & \thead{AI agent (executes)} \\
+\midrule
+Reading the article & Chose the article as the benchmark and defined what ``validation'' means. & Extracted the text of the 112-page thesis, summarised its claims and quoted its numbers and references. \\
+Writing code & Stated the goals, requested each component, set the requirements (restart, pause, status) and supplied the working Earth Engine and meteorological code samples to build on. & About 2{,}300 lines of Python in 13 files: the pipeline, the models, the estimator, notebook generators, report builders and templates. \\
+Collecting data & Supplied the data archives and the Earth Engine credentials, wrote the working Earth Engine and meteorological access code that the extraction is based on, and authorised the use of quota. & Ran the Earth Engine extraction of Landsat composites (about 3.8 million point-years in total), the inventory extraction at 57{,}000 points for 23 years (1.3 million point-years) and the Daymet climate download for 2{,}275 rivers. \\
+Orchestrating runs & Authorised each run and decided to proceed with the hindcast after the gate was missed. & Split extraction jobs over parallel processes, ran the model runs and the notebook runs, and used two parallel sub-agents to adapt the notebooks and check that the copies reproduce the original results exactly. \\
+Method choices & Directed the work and decided what was acceptable: accepted or redirected each proposal and owns the interpretation. & Proposed the anchor-aware training design, the confidence threshold and shrinkage tuned on half the sites and scored on the other half, and the carried-flat control panel. \\
+Reporting & Chose which analyses and documents to produce, and owns the interpretation. & Computed the statistics, drew the figures, wrote the text and built the PDFs from result files. \\
+\bottomrule
+\end{tabularx}
+\caption{Division of work between the human researcher and the AI agent.}
+\label{tab:division}
+\end{table*}
+
+\lead{Responsibilities that stay with the human.} Scientific validity and the reading of the results; accepting or overriding acceptance gates; the provenance and licensing of the data; what is claimed and published; the cost and quota of the resources used; and the review of the code. The record of this work shows the researcher directing and deciding at each stage, and asking follow-up questions about intermediate results; it does not show an independent line-by-line review of the code, which is recommended before the results are relied on.
+
+\lead{Safeguards used.} The modeling was checked on held-out areas and earlier years and against a persistence baseline; the site-level calibration was scored on sites that took no part in choosing it; the notebook copies of Experiments 1--3b reproduced the original result files exactly when run on the original data; the original result folders were never modified; and every number in this report is read from a result file, not typed.
+
+\lead{Errors the process caught.} The work includes mistakes by the agent that were found and fixed, which is why the checks matter: the handbook's design trained on anchors that were not in the future, so the training design was rebuilt before use; a first site-level backtest compared predictions with partially covered official files (2008 and 2012); an aggregation of class probabilities was far worse than the baseline and was replaced; two tables had their columns swapped relative to their headers and were found only by reading the rendered report; and a failed LaTeX build once left a stale PDF that looked current. A sub-agent's runtime estimate for Experiment 1 (4--6 hours) turned out to be about fifteen minutes, so such estimates should not be trusted without a test run.
+
+\lead{Limits and cautions.}
+\begin{itemize}
+  \item Claude Code is a hosted service: material it reads or writes in a session (code, result tables, excerpts of the article) is processed on the provider's servers. Confidential or copyrighted material should be handled accordingly.
+  \item The code has been tested by the agent but not reviewed line by line by a second human; it is research code.
+  \item The hindcast was produced with the pre-set acceptance gate overridden by a human decision, and the site-level choices (confidence threshold, shrinkage) were tuned by the agent on half of the sites.
+  \item Interpretive statements were drafted by the agent and follow the numbers but need the authors' judgement.
+  \item The agent used the project's existing Earth Engine account, which was already in restricted-quota mode; large extractions cost quota and time that a human should approve.
+  \item The project directory is not under version control, so the history of the agent's changes is not recorded; initialising a repository before further agent work is recommended.
+\end{itemize}
+
+%% ------------------------------------------------------------------ Results
+\section{Results}\label{sec:results}
+
+\subsection{Primary task: the repeated experiments}\label{sec:exp}
+
+\lead{Experiments 1 and 2: forecasting vegetation.} On the temporal test, the best model beats persistence for 2 of 17 regression targets in Experiment 1 and for 2 in Experiment 2 (originals: 2 and 2; carried control: 2) (Table~\ref{tab:skill}). In every panel these are the same two targets, canopy height one year and three years ahead (error reduction 21.0\% and 17.6\% in Experiment 1, originally 19.8\% and 16.7\%). For forest, opening, conifer and broadleaf variables the best model is no better than ``no change''.
+
+\begin{table*}[!t]
+\tablestylefine
+\begin{tabularx}{0.8\textwidth}{lRRRRR}
+\toprule
+ & \multicolumn{2}{c}{\thead{Exp.~1: all rivers}} & \multicolumn{3}{c}{\thead{Exp.~2: change-selected}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+\thead{Target} & 2002--24 & 1984--24 & 2002--24 & 1984--24 & Carried \\
+\midrule
+Broadleaf share, $t{+}1$ & $-$0.0 & $-$0.0 & +0.0 & +0.0 & +0.0 \\
+Broadleaf share, mean $t{+}1..3$ & $-$0.0 & $-$0.0 & $-$0.0 & +0.0 & +0.0 \\
+Conifer share, $t{+}1$ & $-$0.0 & $-$0.0 & +0.0 & +0.0 & +0.0 \\
+Conifer share, mean $t{+}1..3$ & $-$0.0 & +0.0 & $-$0.0 & $-$0.0 & +0.0 \\
+Crown closure, $t{+}1$ & $-$0.7 & $-$0.1 & $-$0.3 & $-$0.0 & $-$0.1 \\
+Crown closure, mean $t{+}1..3$ & $-$0.4 & $-$1.3 & $-$0.4 & $-$1.1 & $-$0.3 \\
+Forest cover, $t{+}1$ & $-$0.0 & $-$0.0 & +0.0 & +0.0 & +0.0 \\
+Forest cover, mean $t{+}1..3$ & $-$0.0 & +0.0 & $-$0.0 & $-$0.0 & $-$0.1 \\
+Canopy height, $t{+}1$ & \hl{+19.8} & \hl{+21.0} & \hl{+17.9} & \hl{+19.1} & \hl{+17.4} \\
+Canopy height, mean $t{+}1..3$ & \hl{+16.7} & \hl{+17.6} & \hl{+10.3} & \hl{+13.3} & \hl{+12.4} \\
+Openings, $t{+}1$ & $-$0.1 & $-$0.0 & +0.0 & +0.0 & +0.0 \\
+Openings, mean $t{+}1..3$ & $-$0.2 & $-$0.0 & $-$0.0 & +0.0 & +0.0 \\
+Tree : non-tree (log), $t{+}1$ & $-$13.0 & $-$10.7 & $-$32.7 & $-$3.0 & $-$14.5 \\
+Tree : non-tree (log), mean $t{+}1..3$ & $-$2.5 & $-$20.1 & $-$3.5 & $-$2.5 & $-$2.8 \\
+Vegetated non-water, $t{+}1$ & $-$19.9 & $-$16.8 & $-$8.2 & $-$8.2 & $-$7.6 \\
+Vegetated non-water, mean $t{+}1..3$ & $-$1.1 & $-$2.4 & $-$1.5 & $-$0.3 & $-$0.4 \\
+Forest loss over 3 yr & $-$0.0 & +0.0 & $-$0.0 & $-$0.0 & $-$0.1 \\
+\bottomrule
+\end{tabularx}
+\caption{Error reduction (\%) of the best model relative to persistence on the temporal test (2017 onward; same rows in every column); positive (bold) beats persistence.}
+\label{tab:skill}
+\end{table*}
+
+Adding salmon history to the models (S4 versus S3) significantly lowered error for 8 and raised it for 7 of 19 targets in Experiment 1 (original 6 and 8; largest gain 5.0\%, original 2.1\%), and helped 4 and hurt 6 in Experiment 2 (original 4 and 7; largest gain 6.1\%, original 1.0\%; largest loss 22.8\%, original 8.4\%) (Table~\ref{tab:abl}, Figure~\ref{fig:abl}). Salmon features hold 0.6\% and 2.5\% of the model gain on average. Among the regression targets where salmon history significantly helps, the S4 model beats persistence for 2 of 8 in Experiment 1 and 0 of 3 in Experiment 2: the gains occur where the models are \emph{worse} than ``no change'', so they are not useful forecasts.
+
+\begin{table*}[!t]
+\tablestylefine
+\begin{tabularx}{0.9\textwidth}{lRRRRR}
+\toprule
+\thead{Panel} & \thead{Site-years} & \thead{Temporal: helps / hurts} & \thead{Spatial: helps / hurts} & \thead{Largest gain} & \thead{Salmon share of gain} \\
+\midrule
+Exp.~1, 2002--2024 (original) & 52{,}440 & 6 / 8 & 5 / 5 & 2.1\% & 0.6\% \\
+Exp.~1, 1984--2024 (extended) & 93{,}480 & 8 / 7 & 6 / 4 & 5.0\% & 0.6\% \\
+Exp.~2, 2002--2024 (original) & 4{,}715 & 4 / 7 & 5 / 2 & 1.0\% & 3.1\% \\
+Exp.~2, 1984--2024 (extended) & 8{,}405 & 4 / 6 & 5 / 3 & 6.1\% & 2.5\% \\
+Exp.~2, 1984--2024 (carried-flat control) & 8{,}405 & 6 / 3 & 5 / 3 & 15.3\% & 3.2\% \\
+\bottomrule
+\end{tabularx}
+\caption{Salmon ablation (S4 versus S3): number of the 19 targets where the 95\% bootstrap interval lies entirely on the side of ``salmon helps'' or ``salmon hurts''.}
+\label{tab:abl}
+\end{table*}
+
+\begin{figure*}[!t]
+\plotfig{compact}{figures/hindcast_exp12_ablation.png}
+\caption{Experiments 1 and 2 on the extended panel: percentage change in error from adding salmon-history features (positive: salmon helps), 95\% intervals from a bootstrap over sites.}
+\label{fig:abl}
+\end{figure*}
+
+\lead{Experiment 3: same ocean entry, different salmon presence.} Table~\ref{tab:p3} gives the adjusted within-group difference between consistently present and intermittent rivers, in within-group standard deviations, for the original panel, the carried-flat control and the extended panel. Site index remains the only outcome that is significant in all three panels ($q=0.027$ original, 0.018 carried, 0.018 extended), and its effect is stable ($+0.30$ and $+0.30$ standard deviations). Canopy height moves from $q=0.073$ to 0.026 and passes the threshold (effect $+0.31$ to $+0.36$); the carried control gives 0.022, so this change does not depend on modeled data (Section~\ref{sec:diff}).
+
+\begin{table}[!t]
+\tablestylefine
+\tablegap{tight}
+\begin{tabular}{@{}p{2.9cm}rrr@{}}
+\toprule
+\thead{Outcome} & \thead{Original} & \thead{Carried} & \thead{Extended} \\
+\midrule
+Forest cover (\%) & +0.11\,(0.372) & +0.09\,(0.466) & +0.09\,(0.473) \\
+Vegetated non-water (\%) & +0.09\,(0.438) & +0.10\,(0.466) & +0.10\,(0.473) \\
+Tree : non-tree (log) & $-$0.29\,(0.073) & $-$0.30\,(0.063) & $-$0.30\,(0.063) \\
+Conifer share of forest (\%) & $-$0.11\,(0.465) & $-$0.09\,(0.468) & $-$0.09\,(0.476) \\
+Broadleaf share of forest (\%) & +0.14\,(0.372) & +0.14\,(0.398) & +0.14\,(0.398) \\
+Openings (\%) & +0.19\,(0.273) & +0.15\,(0.441) & +0.15\,(0.441) \\
+Canopy height (m) & +0.31\,(0.073) & \hl{+0.38\,(0.022)} & \hl{+0.36\,(0.026)} \\
+Crown closure (\%) & $-$0.17\,(0.372) & $-$0.10\,(0.466) & $-$0.10\,(0.476) \\
+Stand age (yr) & $-$0.06\,(0.484) & $-$0.01\,(0.881) & $-$0.02\,(0.819) \\
+Basal area & +0.02\,(0.823) & +0.09\,(0.466) & +0.10\,(0.473) \\
+Site index & \hl{+0.30\,(0.027)} & \hl{+0.30\,(0.018)} & \hl{+0.30\,(0.018)} \\
+Live volume & +0.12\,(0.372) & +0.20\,(0.136) & +0.19\,(0.163) \\
+\midrule
+Change: Forest cover (\%) & +0.10\,(0.484) & +0.13\,(0.466) & +0.13\,(0.473) \\
+Change: Vegetated non-water (\%) & +0.04\,(0.756) & +0.02\,(0.872) & +0.02\,(0.821) \\
+Change: Openings (\%) & +0.17\,(0.144) & +0.21\,(0.079) & +0.21\,(0.063) \\
+Change: Canopy height (m) & $-$0.33\,(0.135) & $-$0.34\,(0.091) & $-$0.27\,(0.163) \\
+Change: Crown closure (\%) & $-$0.24\,(0.114) & $-$0.24\,(0.091) & $-$0.27\,(0.063) \\
+\bottomrule
+\end{tabular}
+\caption{Experiment 3: adjusted effect (present minus intermittent) with the FDR-adjusted $q$ in parentheses. Bold: $q<0.05$. Original: 2002--24; carried and extended: 1984--24. Levels above the rule, changes below.}
+\label{tab:p3}
+\end{table}
+
+\lead{Experiment 3b: pairs of rivers with significantly different presence.} Table~\ref{tab:pr} gives the adjusted vegetation differences. No outcome passes the correction in any panel (smallest $q$: 0.098 original, 0.299 carried, 0.299 extended).
+
+\begin{table}[!t]
+\tablestylefine
+\tablegap{tight}
+\begin{tabular}{@{}p{2.9cm}rrr@{}}
+\toprule
+\thead{Outcome} & \thead{Original} & \thead{Carried} & \thead{Extended} \\
+\midrule
+Forest cover (\%) & +0.18\,(0.262) & +0.14\,(0.355) & +0.14\,(0.359) \\
+Vegetated non-water (\%) & +0.09\,(0.498) & +0.08\,(0.550) & +0.08\,(0.550) \\
+Tree : non-tree (log) & $-$0.23\,(0.098) & $-$0.17\,(0.299) & $-$0.17\,(0.299) \\
+Conifer share of forest (\%) & $-$0.09\,(0.262) & $-$0.09\,(0.341) & $-$0.09\,(0.359) \\
+Broadleaf share of forest (\%) & +0.06\,(0.382) & +0.05\,(0.468) & +0.05\,(0.456) \\
+Openings (\%) & +0.05\,(0.688) & +0.06\,(0.588) & +0.06\,(0.588) \\
+Canopy height (m) & +0.18\,(0.262) & +0.22\,(0.299) & +0.23\,(0.299) \\
+Crown closure (\%) & +0.08\,(0.602) & +0.11\,(0.468) & +0.12\,(0.456) \\
+Stand age (yr) & $-$0.13\,(0.498) & $-$0.10\,(0.550) & $-$0.12\,(0.456) \\
+Basal area & +0.02\,(0.881) & +0.10\,(0.468) & +0.11\,(0.456) \\
+Site index & +0.21\,(0.262) & +0.22\,(0.299) & +0.22\,(0.299) \\
+Live volume & +0.08\,(0.688) & +0.18\,(0.355) & +0.18\,(0.359) \\
+\midrule
+Change: Forest cover (\%) & +0.11\,(0.688) & +0.12\,(0.588) & +0.12\,(0.588) \\
+Change: Vegetated non-water (\%) & +0.02\,(0.881) & +0.07\,(0.648) & +0.07\,(0.648) \\
+Change: Openings (\%) & +0.01\,(0.881) & +0.02\,(0.769) & +0.02\,(0.769) \\
+Change: Canopy height (m) & $-$0.29\,(0.262) & $-$0.34\,(0.341) & $-$0.28\,(0.456) \\
+Change: Crown closure (\%) & $-$0.18\,(0.262) & $-$0.21\,(0.299) & $-$0.21\,(0.299) \\
+\bottomrule
+\end{tabular}
+\caption{Experiment 3b: adjusted effect (higher minus lower presence) with $q$ in parentheses. Original: 2002--24; carried and extended: 1984--24.}
+\label{tab:pr}
+\end{table}
+
+\begin{table*}[!t]
+\tablestylefine
+\begin{tabularx}{\textwidth}{lRRRRRR}
+\toprule
+\thead{Panel} & \thead{Exp.~3 sites} & \thead{Groups} & \thead{Exp.~3 outcomes with $q<0.05$} & \thead{Exp.~3b outcomes with $q<0.05$} & \thead{Exp.~3b pairs} & \thead{Entries} \\
+\midrule
+Original{,} 2002--2024 & 602 & 53 & 1 & 0 & 3{,}708 & 73 \\
+Extended{,} 1984--2024 & 602 & 53 & 2 & 0 & 3{,}708 & 73 \\
+Carried-flat control & 602 & 53 & 2 & 0 & 3{,}708 & 73 \\
+\bottomrule
+\end{tabularx}
+\caption{Size and headline result of Experiments 3 and 3b under each panel.}
+\label{tab:rob}
+\end{table*}
+
+\subsection{Primary task: how the new results differ from the old ones}\label{sec:diff}
+
+\lead{Experiments 3 and 3b.}
+\begin{itemize}
+  \item \lead{Same conclusions, small shifts.} Across the 17 outcomes the adjusted effects of the original and extended panels correlate at 0.98 (rank correlation 0.96), 17 of 17 have the same sign, and the mean absolute change is 0.035 standard deviations (largest: Basal area, 0.07). In Experiment 3b the correlation is 0.97, signs agree for 17 of 17, and the mean absolute change is 0.030.
+  \item \lead{Significance changes.} Outcomes passing $q<0.05$: 1 originally, 2 extended; status changed for: Canopy height (m). For Experiment 3b: 0 and 0, status changed for: none. The change for canopy height is a move from $q=0.073$ to 0.026 around the threshold, not a reversal of direction.
+  \item \lead{Where the change comes from.} The carried-flat control differs from the extended panel by only 0.008 on average (maximum 0.07, Change: Canopy height (m)), and the two panels agree on significance for every outcome (differences: none). The control accounts for 76\% of the original-to-extended shift in Experiment~3. For Experiment 3b the extended--control difference is 0.006. The modeled stand-structure changes therefore contribute almost nothing; the shift is mainly arithmetic: level outcomes are now means over 41 years of which 18 are a constant, which moves them toward the 2002 value, and the change outcomes start from the 2002 value (flat 1984--86) instead of the 2002--04 mean.
+\end{itemize}
+
+\begin{table*}[!t]
+\tablestylefine
+\begin{tabularx}{0.8\textwidth}{Lrrrrr}
+\toprule
+\thead{Outcome} & \thead{Original} & \thead{Carried} & \thead{Extended} & \thead{Shift 1} & \thead{Shift 2} \\
+\midrule
+Basal area & +0.02\,(0.823) & +0.09\,(0.466) & +0.10\,(0.473) & +0.07 & +0.00 \\
+Crown closure (\%) & $-$0.17\,(0.372) & $-$0.10\,(0.466) & $-$0.10\,(0.476) & +0.06 & +0.00 \\
+Live volume & +0.12\,(0.372) & +0.20\,(0.136) & +0.19\,(0.163) & +0.07 & $-$0.01 \\
+Change: Canopy height (m) & $-$0.33\,(0.135) & $-$0.34\,(0.091) & $-$0.27\,(0.163) & $-$0.02 & +0.07 \\
+Canopy height (m) & +0.31\,(0.073) & \hl{+0.38\,(0.022)} & \hl{+0.36\,(0.026)} & +0.06 & $-$0.01 \\
+Change: Openings (\%) & +0.17\,(0.144) & +0.21\,(0.079) & +0.21\,(0.063) & +0.04 & +0.00 \\
+\bottomrule
+\end{tabularx}
+\caption{Experiment 3: the six outcomes whose effect changed most between the original and extended panels. Effect (adjusted $q$). Shift 1: carried minus original; shift 2: extended minus carried, in standard deviations.}
+\label{tab:diff3}
+\end{table*}
+
+\lead{Experiments 1 and 2.}
+\begin{itemize}
+  \item \lead{Same test rows, same winners.} The temporal test (2017 onward) is identical in all panels, so any difference in skill comes from the training years and the extended climate. Original and extended skill correlate at 0.89 across the 17 targets in Experiment 1 and 0.69 in Experiment 2; no target changes its status against persistence (flips: none and none). Canopy height remains the only target the models forecast better than persistence, and its error reduction is a little higher on the extended panel (Experiment 1: 19.8 to 21.0\% at $t{+}1$ and 16.7 to 17.6\% at $t{+}1..3$; Experiment 2: 17.9 to 19.1\% and 10.3 to 13.3\%). Against the carried control (17.4\% and 12.4\%) the extended panel is better by +1.7 and +0.9 points: height is the one place where the modeled stand-structure data seem to carry information, which fits its validated point-level skill.
+  \item \lead{Large swings that are noise.} The mean absolute change in skill is 1.7 points in Experiment 1 and 2.2 in Experiment 2, with the largest changes (up to 29.7 points; Tree : non-tree (log), $t{+}1$) in the log tree-to-non-tree ratio and vegetated non-water share. For these targets persistence is almost perfect because nearly all changes are exactly zero (for one-year forest cover, 84\% of changes were zero originally and 91\% now, because 1984--2001 is flat), so the relative error is computed from tiny numbers. Extended and carried panels, which differ only in modeled stand structure, give $-$3\% and $-$14\% for the one-year tree ratio in Experiment 2. These swings do not reflect the vegetation data.
+  \item \lead{Ablation counts are unstable.} The helps/hurts counts move by up to three targets between panels (Experiment 2: 4/7 originally, 4/6 extended, 6/3 carried), and individual targets change sign between the extended and carried panels, which differ only in modeled stand structure: for the one-year tree-to-non-tree ratio, adding salmon history changes the error by $-$22.8\% on the extended and +15.3\% on the carried panel (largest gain 6.1\% versus 15.3\%). With 205 rivers a few targets dominate. Experiment 1 has more rows and is steadier, but only 2 of its 8 regression targets with a significant salmon gain are targets where a model beats persistence (see above). The robust statement is the original one: no consistent, useful gain from salmon history.
+  \item \lead{Why little changes.} In 1984--2001 most variables do not change by construction, so the added training rows teach the models that ``no change'' is the usual answer and add examples only for modeled stand structure. The 2002 to 2003 step in the official data (forest cover jumps by about 4 points because the 2002 file is less complete) enters the training period in both panels as a spurious change that no feature can anticipate.
+\end{itemize}
+
+\lead{What the comparison shows.}
+\begin{enumerate}
+  \item The repeated experiments reproduce the earlier findings: salmon history adds little to forecasts, and within ocean entries the clearest association is with site index. Extending the panel did not create or remove an effect other than moving canopy height across the significance line, and the control shows that move is not due to modeled data.
+  \item The extended panel is not an independent second data set. Its pre-2002 part contains information only for stand structure, validated at the site level to a few percent over persistence, and cover shares are flat. Agreement between the old and new results is therefore expected, and should not be read as confirmation from independent evidence.
+  \item For the primary goal the repeat adds robustness (a longer record, the same answer) but no new evidence about salmon. A secondary result is the validated reconstruction and the evidence on its limits: Landsat reproduces stand growth and disturbance at points, but not the changes in how the inventory classifies land that dominate the official site summaries.
+\end{enumerate}
+
+\subsection{Supplementary task: skill of the hindcast model}\label{sec:model}
+The model beats persistence overall for all eight targets (Table~\ref{tab:bt}). The gain is largest where change is real and persistence is weakest, and it grows with the distance to the anchor (Figure~\ref{fig:delta}): for crown closure the error reduction rises from 8\% at 1--5 years to 34\% beyond 15 years, and for height from 20\% to 32\%. For pairs where the stand was disturbed between the two years, crown-closure error falls by 45\% and land-cover macro-F1 rises from 0.22 to 0.34. Land cover itself gains little overall: it misses the planned acceptance threshold of +0.03 macro-F1 (the gain is 0.751 minus 0.729) and the hindcast was produced with that check overridden; the anchor class carries most of the information.
+
+\begin{table*}[!t]
+\tablestylefine
+\tablegap{snug}
+\begin{tabular}{@{}p{4.6cm}lrrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{\thead{Overall}} & \multicolumn{2}{c}{\thead{Undisturbed}} & \multicolumn{2}{c}{\thead{Disturbed}} & \multicolumn{2}{c}{\thead{16+ yr}} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+\thead{Target} & Metric & $n$ & Pers. & Model & Pers. & Model & Pers. & Model & Pers. & Model \\
+\midrule
+Land cover (treed / non-treed / land / water) & macro-F1 & 131{,}926 & 0.729 & \hl{0.751} & 0.788 & \hl{0.796} & 0.216 & \hl{0.337} & 0.638 & \hl{0.671} \\
+Cover detail (conifer / broadleaf / mixed / ...) & macro-F1 & 129{,}974 & 0.566 & \hl{0.602} & 0.614 & \hl{0.641} & 0.137 & \hl{0.211} & 0.385 & \hl{0.421} \\
+Opening flag & macro-F1 & 136{,}353 & 0.803 & \hl{0.880} & 1.000 & 0.937 & 0.047 & \hl{0.552} & 0.733 & \hl{0.840} \\
+Crown closure (\%) & MAE & 109{,}605 & 11.8 & \hl{8.4} & 9.0 & \hl{7.2} & 27.5 & \hl{15.2} & 16.6 & \hl{11.0} \\
+Height (m) & MAE & 107{,}600 & 4.6 & \hl{3.3} & 3.5 & \hl{2.8} & 11.0 & \hl{6.0} & 6.6 & \hl{4.5} \\
+Basal area (m$^2$/ha) & MAE & 82{,}340 & 8.3 & \hl{6.0} & 7.4 & \hl{5.5} & 16.8 & \hl{10.6} & 12.1 & \hl{8.2} \\
+Live volume (m$^3$/ha) & MAE & 68{,}813 & 63.2 & \hl{51.7} & 59.9 & \hl{49.1} & 99.0 & \hl{79.8} & 90.9 & \hl{70.6} \\
+Age (years) & MAE & 107{,}522 & 24.9 & \hl{22.3} & 19.4 & 19.7 & 56.6 & \hl{36.9} & 37.1 & \hl{30.8} \\
+\bottomrule
+\end{tabular}
+\caption{Backtest on test-block points, target years 2002--2011. Bold: better than persistence. Lower is better for MAE, higher for macro-F1. ``Disturbed'' means the opening status differs between target and anchor year or the rolled-back age is below zero; this is defined from the labels, so the persistence score for the opening flag is perfect among ``undisturbed'' rows by construction. Stand age is not better than persistence among undisturbed pairs.}
+\label{tab:bt}
+\end{table*}
+
+\begin{figure*}[!t]
+\plotfig{large}{figures/hindcast_skill_by_delta.png}
+\caption{Gain over persistence by the number of years between target and anchor year. Left: error reduction for regression targets. Right: macro-F1 gain in points for classification targets. Training saw at most 12 years; the 16+ bucket is extrapolation.}
+\label{fig:delta}
+\end{figure*}
+
+\lead{History of the 50{,}000 polygons.} Province-wide the modeled treed share falls from 78\% (1984) to 69\% (2001) and the opening share rises from 14\% to 26\%, with no jump at the Landsat 7 start in 1999 (Figure~\ref{fig:prov}).
+
+\begin{figure*}[!t]
+\plotfig{large}{figures/hindcast_province_trend.png}
+\caption{Mean modeled values over the 50{,}000 sample polygons, 1984--2001. The sample over-represents openings (35\%), so levels are not province estimates.}
+\label{fig:prov}
+\end{figure*}
+
+\subsection{Supplementary task: historical data for the salmon sites}\label{sec:sites}
+\lead{Grid versus official summaries.} Observed grid summaries reproduce the official summaries closely (Table~\ref{tab:agree}), which supports the grid size.
+
+\begin{table}[!t]
+\tablestylefine
+\begin{tabularx}{\columnwidth}{lRR}
+\toprule
+\thead{Variable} & \thead{Correlation} & \thead{Mean abs.\ difference} \\
+\midrule
+Forest cover (\%) & 0.98 & 3.68 \\
+Conifer cover (\%) & 0.98 & 3.71 \\
+Openings (\%) & 0.97 & 1.54 \\
+Stand age, mean (yr) & 0.98 & 11.00 \\
+Height, mean (m) & 0.93 & 1.47 \\
+Crown closure, mean (\%) & 0.95 & 2.92 \\
+Live volume, mean & 0.94 & 34.66 \\
+\bottomrule
+\end{tabularx}
+\caption{Observed 25-point grid summary versus the official site summary over 2{,}280 sites; median over years 2002--2024.}
+\label{tab:agree}
+\end{table}
+
+\lead{Site-level validation.} Scores on the held-out odd-identifier sites are in Table~\ref{tab:sitebt} and Figure~\ref{fig:sitebt}.
+
+\begin{table*}[!t]
+\tablestylefine
+\begin{tabularx}{0.9\textwidth}{lRRRRR}
+\toprule
+\thead{Variable} & \thead{Persistence MAE} & \thead{Model MAE} & \thead{$\lambda$} & \thead{Error reduction} & \thead{Untuned full change} \\
+\midrule
+Forest cover (\%) & 6.41 & 6.41 & carried & -- & $-$168\% \\
+Conifer cover (\%) & 5.91 & 5.91 & carried & -- & $-$156\% \\
+Broadleaf cover (\%) & 0.77 & 0.77 & carried & -- & $-$747\% \\
+Mixed cover (\%) & 1.05 & 1.05 & carried & -- & $-$26\% \\
+Non-treed vegetation (\%) & 2.32 & 2.32 & carried & -- & $-$23\% \\
+Water (\%) & 1.05 & 1.05 & carried & -- & $-$22\% \\
+Non-vegetated land (\%) & 1.24 & 1.24 & carried & -- & $-$50\% \\
+Openings (\%) & 1.40 & 1.40 & carried & -- & $-$139\% \\
+Stand age, mean (yr) & 15.14 & 13.73 & 0.75 & +9.3\% & +7\% \\
+Stand age, median (yr) & 18.72 & 17.48 & 0.75 & +6.6\% & +4\% \\
+Height, mean (m) & 1.66 & 1.50 & 0.50 & +9.7\% & +2\% \\
+Height, median (m) & 1.78 & 1.72 & 0.25 & +3.3\% & $-$13\% \\
+Crown closure, mean (\%) & 4.38 & 4.21 & 0.50 & +4.0\% & $-$2\% \\
+Crown closure, median (\%) & 3.71 & 3.71 & carried & -- & $-$32\% \\
+Basal area, mean & 5.16 & 4.97 & 0.50 & +3.7\% & $-$4\% \\
+Basal area, median & 5.42 & 5.32 & 0.25 & +2.0\% & $-$13\% \\
+Live volume, mean & 49.51 & 47.22 & 0.50 & +4.6\% & $-$4\% \\
+\bottomrule
+\end{tabularx}
+\caption{Site-level backtest on held-out sites, years 2002--2011 from the 2013 anchor. ``Carried'': no setting improved on persistence on the selection sites, so the 2002 value is carried back. ``Untuned full change'': error reduction when the full estimated change is applied.}
+\label{tab:sitebt}
+\end{table*}
+
+\begin{figure}[!t]
+\plotfig{full}{figures/hindcast_site_backtest.png}
+\caption{Error reduction against persistence on held-out sites. Applying the full estimated change makes every cover share much worse than persistence; after choosing a confidence threshold and shrinkage, the stand-structure variables improve by a few percent and the cover shares stay at persistence.}
+\label{fig:sitebt}
+\end{figure}
+
+Two properties of the official data explain why cover shares cannot be improved. First, the official series has level shifts that are not visible in imagery (Table~\ref{tab:cov}). The 2008 and 2012 files cover only about 60\% of each box (water and land polygons are missing), and the mean forest share rises from 42\% in 2002 to 62\% in 2024, largely because later inventory updates classify more area as treed. Second, with 25 points a share has a resolution of 4 percentage points per point, which is larger than the typical change of several shares (carrying the 2013 summary back is off by only 1.4 points for openings and 1.0 for water). Persistence is therefore a strong benchmark for shares, and only variables that change smoothly with growth (age, height, crown closure, basal area, volume) leave room for improvement.
+
+\begin{table}[!t]
+\tablestylefine
+\tablegap{tight}
+\begin{tabularx}{\columnwidth}{lRRRR}
+\toprule
+\thead{Year} & \thead{Area (ha)} & \thead{Forest (\%)} & \thead{Open. (\%)} & \thead{Height (m)} \\
+\midrule
+2002 & 816 & 42.3 & 4.9 & 25.1 \\
+2003 & 846 & 46.6 & 5.2 & 25.2 \\
+2008 & 487 & 46.1 & 6.2 & 25.5 \\
+2010 & 893 & 49.0 & 6.5 & 25.5 \\
+2012 & 529 & 49.6 & 6.5 & 25.6 \\
+2013 & 893 & 50.7 & 6.8 & 25.3 \\
+2018 & 893 & 58.8 & 6.7 & 24.9 \\
+2024 & 893 & 62.2 & 6.7 & 26.1 \\
+\bottomrule
+\end{tabularx}
+\caption{Mean over 2{,}280 sites of the official summaries. Area is the covered area out of 900~ha. 2008 and 2012 are partial files.}
+\label{tab:cov}
+\end{table}
+
+\lead{The extended panel.} The extended panel has 93{,}480 site-years (2{,}280 sites, 1984--2024). For 1984--2001: 8 stand-structure summaries are modeled (shrunk toward the 2002 value), 9 summaries (all cover shares, openings, crown-closure median) are the official 2002 value, and site index, stem counts, species shares and the dominant species are the 2002 values, so species richness and diversity do not vary before 2002. Quality flags at the points: 57\% ok, 26\% extrapolating old growth, 9\% without a 2002 match. The extended climate is Daymet from 1981; the 2002--2011 normal used for anomalies is unchanged.
+
+\begin{figure*}[!t]
+\plotfig{large}{figures/hindcast_site_trajectories.png}
+\caption{Mean over the sites. The grey band is the modeled period (1984--2001). Cover shares are flat there by construction; the step between 2002 and 2003 and the dips in 2008 and 2012 (partial files) are in the official data.}
+\label{fig:traj}
+\end{figure*}
+
+\subsection{Benefit of the reconstruction}\label{sec:benefit}
+For the primary goal, the salmon questions, the reconstruction helps essentially not at all. For other uses it has some value. Table~\ref{tab:benefit} lists each use with the evidence.
+
+\begin{table*}[!t]
+\tablestylefine
+\begin{tabularx}{\textwidth}{P{0.2\textwidth}P{0.1\textwidth}L}
+\toprule
+\thead{Use} & \thead{Benefit} & \thead{Evidence} \\
+\midrule
+Experiments 3 and 3b & None & Extended and carried-flat panels give the same results (mean difference 0.008 standard deviations; Section~\ref{sec:diff}). The change in canopy height significance appears equally in the control, so it comes from added constant years. \\
+Experiments 1 and 2, canopy-height forecasts & Small, one target & Error reduction against persistence is higher than on the carried-flat control by +1.7 points (one year ahead) and +0.9 points (three years ahead) in Experiment~2. Statistical significance was not tested, and no control panel was run for Experiment~1, so the contribution there cannot be separated from the effect of the added constant years. \\
+Experiments 1 and 2, all other targets & None & The same two height targets beat persistence in every panel; salmon ablation results change sign between near-identical panels. No conclusion about salmon history changes. \\
+Site stand structure (age, height, crown closure, basal area, volume) & Modest & On held-out sites the modeled change lowers the error against persistence by 2--10\%. It did not change any experiment conclusion. \\
+Site cover shares & None & No setting beat carrying the 2002 value back, so these are held flat. \\
+Point-level hindcast (for point or polygon analyses) & Real & Crown-closure error falls by 29\% and height error by 30\% against copying the later VRI back; the opening flag F1 rises from 0.80 to 0.88. The gain is larger for disturbed stands and for longer gaps. \\
+Understanding the official data & Useful & Partial 2008 and 2012 files and inventory-update drift (forest cover 42\% to 62\%, 2002 to 2024) are visible only because a Landsat-based model could not reproduce them. They affect the original experiments too. \\
+\bottomrule
+\end{tabularx}
+\caption{Benefit of the generated data, by use.}
+\label{tab:benefit}
+\end{table*}
+
+%% ------------------------------------------------------------------ Discussion
+\input{inc/llm_validation}
+
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Did the reconstruction help the experiments?}
+The generated data neither strengthened nor overturned the salmon conclusions, and the extended panel should not be cited as additional evidence for them. The reconstruction is worth using where Landsat carries information: points and polygons, stand-structure outcomes such as height and age, and disturbance. It is not worth extending to cover shares at site level.
+
+The primary result therefore rests on the experiments, not on the reconstruction: over the longer record, salmon history still adds no consistent, useful forecast skill, and within ocean entries the clearest association remains with site index. The experiments concern the structure and cover of vegetation; they do not test the leaf-level findings of Dennert (2023) \cite{dennert2023}, which the satellite data cannot reach (see Experiment~4 \cite{exp4report} for the greenness test).
+
+\subsection{Limitations}
+\begin{itemize}
+  \item The official annual summaries mix real change with inventory updates and partial files (2008 and 2012). Scores against them and levels derived from them inherit this.
+  \item Site-level validation covers distances up to 11 years; the hindcast reaches 18. Skill at longer distances is untested at sites and rests on the point-level results (Figure~\ref{fig:delta}).
+  \item The 25-point grid cannot resolve share changes smaller than 4 points per site and year; the validation chose to carry shares rather than add this noise.
+  \item Species, site index, stems and species diversity are carried from 2002 and are constant before 2002.
+  \item The land-cover gain over persistence is below the pre-set acceptance threshold; the hindcast and everything built on it should be described as modeled data with uncertainty.
+  \item Label vintage: the 2002--2011 labels are projections of older surveys, so a score against them is not a score against what the land looked like.
+  \item Imagery: the backtest uses Landsat 5/7 years while the backtest model trained on Landsat 8/9 years.
+  \item Species composition and exact old-growth age are not recoverable; they are carried from the anchor year. Optical saturation limits height, volume and age in dense old stands.
+\end{itemize}
+
+%% ------------------------------------------------------------------ Conclusions
+\section*{Conclusions}
+Repeating Experiments 1, 2, 3 and 3b over 1984--2024 instead of 2002--2024 leaves the answer to the primary question unchanged: no consistent dependence of vegetation on salmon appears in these data, salmon history adds little to forecasts, and the longer record is not new evidence (a flat control reproduces 76\% of the change in Experiment~3). The supplementary reconstruction is a validated by-product: it beats copying the later inventory back at points and polygons (crown closure 29\%, height 30\%) and improves stand structure at held-out sites by 2--10\%, but it does not improve cover shares and should be described as modeled data. Future work should test dependence with data that are independent of the inventory, such as the satellite-greenness test of Experiment~4 \cite{exp4report}, and should add field observations of leaf traits that the satellite data cannot provide.
+
+%% ------------------------------------------------------------------ Acknowledgements
+\section*{Acknowledgements}
+Salmon escapement records are from the Fisheries and Oceans Canada NuSEDS database; vegetation data are from the BC Vegetation Resources Inventory; imagery is USGS Landsat Collection 2 Level-2 processed in Google Earth Engine; climate is Daymet. [Names and contributions of colleagues to be added by the authors.] [Funding statement to be added by the authors.]
+
+{\unjustified\lead{Data and code availability.} The scripts and result files are in the project directory. Models: \fn{vegetationtraining/\allowbreak run\_experiment.py run --exp-id vri\_hindcast\_v2 --force-gate} (restartable; see \fn{EXPERIMENT\_HANDBOOK.md}, sections 9 and 10). Site points, Landsat and VRI extraction, climate extension, site run and notebook commands: \fn{EXPERIMENT\_HANDBOOK.md}, section 10. Result folders (the original result folders are unchanged): \fn{vegetationtraining/\allowbreak runs/} (models, 50k hindcast, site panel); \fn{reports/\allowbreak experiment\_hindcast} and \fn{reports/\allowbreak experiment\_carried} (Experiment 2); \fn{reports/\allowbreak experiment\_all\_rivers\_hindcast} (Experiment 1); \fn{reports/\allowbreak ocean\_entry\_experiment\_hindcast} and \fn{\dots\_carried} (Experiments 3 and 3b). This document is produced by \fn{build\_hindcast\_summary.py}, which reads the result files; no number is typed by hand.\par}
+
+\begin{thebibliography}{9}
+\bibitem{dennert2023} Dennert, A.\,M. (2023). \worktitle{The influence of salmon-derived nutrients in coastal plant communities}. PhD thesis, Department of Biological Sciences, Simon Fraser University.
+\bibitem{ke2017} Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., and Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. \journal{Advances in Neural Information Processing Systems} 30.
+\bibitem{gorelick2017} Gorelick, N., Hancher, M., Dixon, M., Ilyushchenko, S., Thau, D., and Moore, R. (2017). Google Earth Engine: Planetary-scale geospatial analysis for everyone. \journal{Remote Sensing of Environment} 202:18--27.
+\bibitem{crist1985} Crist, E.\,P. (1985). A TM Tasseled Cap equivalent transformation for reflectance factor data. \journal{Remote Sensing of Environment} 17:301--306.
+\bibitem{earlier} \unjustified Project report: \worktitle{Salmon and vegetation experiments, summary} (\fn{salmon\_vegetation\_experiments\_summary\_en.pdf}), December 2026.
+\bibitem{exp4report} \unjustified Project report: \worktitle{Experiment 4: Riparian greenness and spawning salmon} (\fn{experiment4\_description\_en.pdf}), December 2026.
+\end{thebibliography}
+
+\end{document}

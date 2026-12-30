@@ -1,0 +1,114 @@
+%% bigdata-poster.sty -- shared style for the A1 posters (tikzposter, after the HSBDC sample).
+%% Posters contain content and semantic macros only; palette, fonts, theme, banner and block styling live here.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/bigdata-poster}[2026/12/30 poster style for the Big Data Project]
+\RequirePackage{fontspec}
+\setmainfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf,BoldItalicFont=texgyreheros-bolditalic.otf]
+\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf,BoldItalicFont=texgyreheros-bolditalic.otf]
+\setmonofont{texgyrecursor-regular.otf}[BoldFont=texgyrecursor-bold.otf,Scale=0.9]
+\renewcommand{\familydefault}{\sfdefault}
+\RequirePackage{amsmath, amssymb}
+\RequirePackage{booktabs}
+\RequirePackage{graphicx}
+\RequirePackage{enumitem}
+\RequirePackage{tabularx}
+\usetikzlibrary{arrows.meta,calc}
+
+% palette (HSBDC sample)
+\definecolor{HSBDCCrimson}{HTML}{8B1E24}
+\definecolor{HSBDCNavy}{HTML}{1B365D}
+\definecolor{CanvasLight}{HTML}{F7F8FA}
+\definecolor{CardWhite}{HTML}{FFFFFF}
+\definecolor{BorderGray}{HTML}{D0D5DD}
+\definecolor{TextDark}{HTML}{1D2939}
+\definecolor{TextMuted}{HTML}{475467}
+\definecolorstyle{HSBDC}{
+  \definecolor{colorOne}{named}{HSBDCCrimson}
+  \definecolor{colorTwo}{named}{HSBDCNavy}
+  \definecolor{colorThree}{named}{CardWhite}
+}{
+  \colorlet{backgroundcolor}{CanvasLight}
+  \colorlet{framecolor}{BorderGray}
+  \colorlet{titlefgcolor}{TextDark}
+  \colorlet{titlebgcolor}{CardWhite}
+  \colorlet{blocktitlebgcolor}{HSBDCCrimson}
+  \colorlet{blocktitlefgcolor}{CardWhite}
+  \colorlet{blockbodybgcolor}{CardWhite}
+  \colorlet{blockbodyfgcolor}{TextDark}
+  \colorlet{innerblocktitlebgcolor}{HSBDCNavy}
+  \colorlet{innerblocktitlefgcolor}{CardWhite}
+  \colorlet{notefgcolor}{TextDark}
+  \colorlet{notebgcolor}{CardWhite}
+  \colorlet{noteframecolor}{BorderGray}
+}
+\usetheme{Basic}
+\useblockstyle{Basic}
+\usecolorstyle{HSBDC}
+\tikzposterlatexaffectionproofoff
+\setlist[itemize]{leftmargin=1.2em, itemsep=0.3em, parsep=0pt, topsep=0.2em}
+\setlist[enumerate]{leftmargin=1.4em, itemsep=0.25em, parsep=0pt, topsep=0.2em}
+
+% blocks of the primary task are crimson (default), blocks of a supplementary task are navy
+\newcommand{\primaryblocks}{\colorlet{blocktitlebgcolor}{HSBDCCrimson}}
+\newcommand{\supplementaryblocks}{\colorlet{blocktitlebgcolor}{HSBDCNavy}}
+\newcommand{\pblock}[2]{\block{#1}{\raggedright #2}}
+\newcommand{\figcap}[1]{{\small\color{TextMuted}\itshape #1\par}}
+\newcommand{\stat}[2]{\begin{minipage}[t]{\linewidth}\centering{\bfseries\fontsize{40}{44}\selectfont\color{HSBDCCrimson}#1}\\[0.1em]{\small\color{TextMuted}#2}\end{minipage}}
+
+\newcommand{\postersubtitle}{}
+\newcommand{\setsubtitle}[1]{\renewcommand{\postersubtitle}{#1}}
+
+\settitle{\centering
+  \begin{tikzpicture}
+    \node[fill=CardWhite, draw=BorderGray, line width=2pt, rounded corners=8pt, inner sep=22pt, minimum width=0.96\textwidth] (banner) {
+      \begin{minipage}{0.94\textwidth}
+        \begin{minipage}[c]{0.15\textwidth}\centering\end{minipage}%
+        \begin{minipage}[c]{0.64\textwidth}
+          \centering
+          {\color{TextDark}\@title}\\[10pt]
+          {\color{TextMuted}\LARGE\postersubtitle}\\[10pt]
+          {\color{HSBDCNavy}\@author}\\[4pt]
+          {\color{gray}\@institute}
+        \end{minipage}%
+        \begin{minipage}[c]{0.15\textwidth}
+          \centering
+          \includegraphics[width=1.0\linewidth]{figures/poster_bc_map.pdf}
+        \end{minipage}
+      \end{minipage}
+    };
+  \end{tikzpicture}}
+
+%% ---------------------------------------------------------------- semantic macros (same names as in bigdata.sty)
+\newcommand{\fn}[1]{\texttt{#1}}
+\newcommand{\lead}[1]{\textbf{#1}}               % run-in heading at the start of a paragraph or list item
+\newcommand{\keyterm}[1]{\textbf{#1}}            % emphasised word inside running text
+\newcommand{\thead}[1]{\textbf{#1}}              % table header cell
+\newcommand{\nodetitle}[1]{\textbf{#1}}          % first line of a pipeline-diagram box
+\newcommand{\journal}[1]{\textit{#1}}
+\newcommand{\worktitle}[1]{\textit{#1}}
+\newcommand{\referencestyle}{\footnotesize}      % reference list
+\newcommand{\notestyle}{\scriptsize}             % data and code note under the references
+\newcommand{\tablenote}[1]{\par\vspace{0.3em}\figcap{#1}}   % caption line under a table
+
+%% title banner content
+\newcommand{\setpostertitle}[1]{\title{\parbox{0.60\textwidth}{\centering\bfseries\Huge #1}}}
+\newcommand{\setposterauthors}[1]{\author{\Large #1}}
+\newcommand{\setposterinstitute}[1]{\institute{\large #1}}
+\newcommand{\subtitlelegend}[2]{\\[3pt]{\normalsize\color{HSBDCCrimson}\textbf{#1}\quad\color{HSBDCNavy}\textbf{#2}}}   % colour key under the subtitle
+
+%% tables
+\newcommand{\bd@gap@stats}{4pt}
+\newcommand{\bd@gap@results}{2.5pt}
+\newcommand{\tablegap}[1]{\setlength{\tabcolsep}{\csname bd@gap@#1\endcsname}}   % stats | results
+
+%% analytical-pipeline diagram: \begin{tikzpicture}[pipeline] ... \node[box] ... \node[wide] ...
+\tikzset{pipeline/.style={>={Stealth[length=4mm]}, line width=2pt, color=HSBDCNavy, node distance=10mm,
+  box/.style={draw=HSBDCNavy, fill=CardWhite, rounded corners=6pt, align=center, text width=44mm, inner sep=8pt, font=\fontsize{19}{23}\selectfont\color{TextDark}},
+  wide/.style={box, fill=HSBDCNavy!9}}}
+
+\newcolumntype{C}{>{\centering\arraybackslash}X}          % stretching, centred column
+\def\bdp@fig@full{\linewidth}\def\bdp@fig@compact{0.8\linewidth}\def\bdp@fig@small{0.68\linewidth}                       % figure width as a share of the block width
+\newcommand{\plotfig}[2]{\leavevmode\hbox to\linewidth{\hss\includegraphics[width=\csname bdp@fig@#1\endcsname]{#2}\hss}}   % \plotfig{full|compact|small}{file}
+
+%% project identity (topic, research questions, team): shared by all documents
+\RequirePackage{style/bigdata-project}

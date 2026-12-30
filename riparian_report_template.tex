@@ -1,0 +1,143 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[report]{style/bigdata}
+
+\begin{document}
+
+\reporttitle{Experiment 4: Riparian Greenness\\and Spawning Salmon Density}{A stream-edge test of the hypothesis in Dennert (2023), using Landsat 1984--2024 and salmon escapement}{29 December 2026}
+
+\callout{\lead{Result.} None of the three pre-specified hypotheses is supported.
+\begin{itemize}
+  \item \lead{Primary test (H1).} After removing site means and area-by-year shocks, greenness (NDVI) in the strip 60--120~m from the stream does not rise with the density of spawning chum and pink salmon in the three preceding years: slope @H1B@ NDVI per unit of log density (95\% interval @H1LO@ to @H1HI@), $p=@H1P@$ (permutation test $p=@H1PERM@$).
+  \item \lead{Size of what is excluded.} A one-standard-deviation change in a river's own density moves NDVI by @PERWITHIN@, with an interval from @CILO@\% to @CIHI@\% of that river's normal year-to-year variation. Large greenness effects are ruled out; small ones are not detectable (80\% power needs a slope of about @MDE@).
+  \item \lead{Relation to the thesis.} Dennert (2023) found larger leaves but \emph{no} change in leaf greenness along dense streams. A null for satellite greenness agrees with that; it does not test leaf area, which NDVI barely senses. The experiment neither confirms nor contradicts the thesis's main result.
+  \item \lead{Generated data.} The modeled 1984--2001 vegetation inventory adds nothing here. The test uses the Landsat imagery directly, and inventory-based outcomes show no relationship either.
+\end{itemize}}
+
+\section{Question and pre-specified protocol}
+The earlier experiments compared 3~km landscape summaries with salmon presence and found at most a weak association between rivers (Experiment 3) and nothing over time (Experiments 1 and 2). Two weaknesses limit them as tests of Dennert (2023): presence is a coarse measure of the nutrient subsidy, and a 3~km box dilutes an effect that the thesis measures on the stream bank. This experiment changes both. The protocol was written into the code before any outcome was examined.
+
+\begin{itemize}
+  \item \lead{Exposure.} Mean over the three years \emph{before} year $t$ of chum plus pink escapement, converted to kilograms (pink 1.05~kg, chum 3.1~kg, as in the thesis) and divided by the river length, on a $\log(1+\cdot)$ scale. Only surveyed years count; a year without a survey is missing, not zero. Spawning in year $t$ happens after most of the June--September imagery and is not used.
+  \item \lead{Outcome.} Landsat NDVI, a June--September composite, taken as the median over vegetated pixels (NDVI $\ge0.2$, at least two clear observations) in two rings of eight points at 60 and 120~m from each site coordinate. The comparison is the same measure at the 16 outer points of a 3~km grid (1.2--1.7~km away).
+  \item \lead{H1.} NDVI at the stream edge rises with exposure, in a model with site fixed effects and DFO area-by-year fixed effects (which absorb weather, sensor changes and regional trends), standard errors clustered by site.
+  \item \lead{H2.} The same holds for edge NDVI minus far NDVI, so that the effect is specific to the stream edge.
+  \item \lead{H3.} The effect is larger in the central coast (DFO areas 6--8, the thesis region).
+  \item \lead{Decision rule.} Holm correction across H1--H3 at 0.05. H1 counts as supported only if a future-exposure placebo is not significant and a circular-shift permutation test agrees. Everything else is exploratory.
+\end{itemize}
+
+\section{Data: accumulated and generated}
+\begin{table}[H]
+\tablestyle
+\begin{tabularx}{\linewidth}{P{3.6cm}L}
+\toprule
+\thead{Ingredient} & \thead{Source and use} \\
+\midrule
+Salmon escapement & NuSEDS counts 1923--2025 already in the project (\fn{salmon\_clean}); outliers dropped. \\
+River length & Freshwater Atlas length of the river at each site, as the denominator of density. It is the whole river, not the spawning reach used in the thesis. \\
+Landsat at the stream edge & New: 36{,}480 points (16 around each of 2{,}280 sites), 41 annual composites 1984--2024, extracted with the pipeline built for the vegetation hindcast. \\
+Landsat at 3~km & The 25-point grids from the hindcast work, extended here from 2013 to 2024. \\
+Climate & Daymet 1981--2024 per river, extended back in the hindcast work; used as controls. \\
+Generated vegetation & The extended inventory panel (1984--2001 modeled, 2002--2024 observed), used only for exploratory outcomes. \\
+\bottomrule
+\end{tabularx}
+\caption{Data used.}
+\end{table}
+
+The analysis panel has @NSY@ site-years from @NSITES@ rivers with both a greenness measure and an exposure (1984--2024). Mean edge NDVI is @NDVI_RING@, against @NDVI_FAR@ at 3~km (the edge strip includes water, gravel and mixed pixels); the within-river standard deviation of edge NDVI is @NDVI_SD@. Exposure is zero in @ZERO@\% of site-years; the median positive density is @DMED@~kg per metre of river and the 90th percentile @DP90@. The within-river standard deviation of the log exposure is @XSD@.
+
+\section{Estimator and checks}
+The regression removes site and area-by-year means by alternating projections and clusters standard errors by site. Before looking at any real outcome I checked it on simulated outcomes built from the real exposure panel. With a true slope of 0.01 the estimates averaged 0.0098 (SD 0.0008 over six simulations) and all six rejected zero; with a true slope of 0 none of six rejected. The circular-shift permutation test (each river's exposure series is shifted by a random number of years, keeping its autocorrelation) gave $p=0.90$ under no effect and $p=0.010$ (the minimum for 100 shifts) with an effect. The full script was then run on outcomes scrambled within river, which gave null results.
+
+\section{Results}
+
+\subsection{The three pre-specified tests}
+\begin{table}[H]
+\tablestyle
+\tablegap{loose}
+\begin{tabularx}{\linewidth}{P{4.3cm}RRRRRR}
+\toprule
+\thead{Hypothesis} & \thead{Slope} & \thead{95\% interval} & \thead{$p$ (two-sided)} & \thead{$p$ (one-sided)} & \thead{Holm} & \thead{Permutation} \\
+\midrule
+@HTAB@
+\bottomrule
+\end{tabularx}
+\caption{Slope of NDVI (or NDVI difference, or the interaction for H3) on log(1+density). One-sided $p$ tests the predicted positive direction. Holm is applied over the three hypotheses.}
+\end{table}
+
+H1 and H2 have positive point estimates ($@H1B@$ and $@H2B@$) but are well within noise, and none survives Holm. H3 has the \emph{wrong sign}: the interaction is @H3B@ ($p=@H3P@$). Fitting the regions separately, the slope in the central coast is @CCB@ (interval @CCLO@ to @CCHI@, @CCN@ rivers) and elsewhere @ELB@ (@ELLO@ to @ELHI@, @ELN@ rivers). The thesis region does not show a stronger response.
+
+\begin{figure}[H]
+\plotfig{small}{figures/riparian_binned.png}
+\caption{Binned partial-residual plot for H1: twenty equal-sized groups of exposure, mean NDVI with 95\% intervals, after removing site and area-by-year means. The orange line is the fitted slope.}
+\end{figure}
+
+\subsection{Robustness and falsification checks (exploratory)}
+\begin{table}[H]
+\tablestyle
+\begin{tabularx}{\linewidth}{P{7.6cm}RRRRR}
+\toprule
+\thead{Variant} & \thead{Slope} & \thead{SE} & \thead{$p$} & \thead{Rivers} & \thead{Site-years} \\
+\midrule
+@ROBTAB@
+\bottomrule
+\end{tabularx}
+\caption{Variants of the primary model (outcome NDVI at the edge unless stated). Dose rows compare groups of site-years in one model.}
+\end{table}
+
+\begin{itemize}
+  \item \lead{The placebo cannot discriminate.} Exposure in the three years \emph{after} year $t$ has a slope of @PLB@ ($p=@PLP@$), as large as that of past exposure, because exposure is strongly autocorrelated within a river. In a joint model neither is distinguishable from zero (past @JB@, $p=@JBP@$; future @JF@, $p=@JFP@$). The data therefore give no evidence of a time-ordered effect.
+  \item \lead{No stable pattern over time.} The slope is negative in 1984--2001 and positive in 2002--2024, both within noise. The 2003--2012 Landsat~7 gap years and the climate controls change little.
+  \item \lead{No dose-response.} The middle and highest thirds of exposure are not greener than the lowest positive third.
+  \item \lead{One nominal result.} The TCG greenness index at the edge minus far is positive ($@TCGB@$, $p=@TCGP@$). It is one of about twenty exploratory models and would not survive any correction; it is not interpreted.
+\end{itemize}
+
+\begin{figure}[H]
+\plotfig{medium}{figures/riparian_forest.png}
+\caption{Effect sizes of the primary and exploratory models, expressed as the change in the outcome for a one-standard-deviation within-river change in exposure, as a percentage of the outcome's within-river standard deviation. Bars are 95\% intervals.}
+\end{figure}
+
+\subsection{Inventory-based outcomes, including the generated years}
+As an exploratory use of the generated 1984--2001 vegetation, the same model was fitted to stand height and crown closure from the extended inventory panel and, for comparison, to its observed years alone.
+\begin{table}[H]
+\tablestyle
+\begin{tabularx}{0.92\linewidth}{lRRRR}
+\toprule
+ & \multicolumn{2}{c}{\thead{Extended panel, 1984--2024}} & \multicolumn{2}{c}{\thead{Observed only, 2002--2024}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\thead{Outcome} & Slope (SE) & Rivers & Slope (SE) & Rivers \\
+\midrule
+@VRITAB@
+\bottomrule
+\end{tabularx}
+\caption{Slope per unit of log exposure for inventory outcomes.}
+\end{table}
+Neither outcome is related to exposure, and the estimates hardly change when the generated years are added. The extra years raise the number of site-years but not the information, consistent with the earlier finding that the generated panel is mostly the 2002 values carried back.
+
+\section{What this means for the thesis}
+\begin{enumerate}
+  \item \lead{No greenness response at the stream edge.} A response of the size the thesis reports for leaf area would show up as greener vegetation only if leaf area limited NDVI. In dense riparian canopy NDVI saturates, and the thesis itself found no change in leaf greenness. So the null result is what the thesis would predict for greenness.
+  \item \lead{Between-river association versus within-river change.} Experiment 3 found higher site index and canopy height where salmon are consistently present. Here, changes in a river's own exposure do not change its greenness. That fits the reading that the between-river association reflects lasting differences between rivers (valley size, soils) rather than a response to year-to-year subsidy, which is the confounding the thesis warns about.
+  \item \lead{Central coast.} The thesis region shows no stronger response, in contrast to the exploratory between-river correlation reported in the comparison with the thesis. The two analyses differ, but neither supports a regional effect.
+\end{enumerate}
+
+\section{Limitations}
+\begin{itemize}
+  \item \lead{Sensitivity.} Landsat pixels are 30~m, the ring includes water and gravel, and NDVI saturates in dense vegetation. The test excludes large greenness changes but cannot see small ones; a slope below about @MDE@ per log unit would go undetected.
+  \item \lead{Exposure error.} Density divides by the length of the whole river, not the spawning reach, and escapement counts vary in method and quality; both blur the exposure and bias slopes toward zero. Sites are the census locations, not the stream bank plots of the thesis.
+  \item \lead{Species.} The primary exposure is chum and pink, as in the thesis; the all-species variant is also null. Sockeye-specific effects, the focus of the satellite study the thesis cites, were not tested separately.
+  \item \lead{Timing.} A lagged effect of a few years on shrubs and trees could be missed by a three-year window, and the placebo cannot separate past from future exposure.
+  \item \lead{Multiple testing.} Only H1--H3 are corrected; the rest are descriptive.
+\end{itemize}
+
+\section{What would sharpen the test}
+Use spawning-reach length for density; use 10~m Sentinel-2 imagery (from 2015) in a narrow riparian band where dense runs occur; measure leaf area or canopy density directly (for example by drone or LiDAR) on a subset of the thesis streams; and test sockeye systems separately.
+
+\section*{Appendix: reproduction}
+\appendixstyle
+\begin{itemize}
+  \item Points and imagery: \fn{vegetationtraining/build\_ring\_points.py}, then \fn{extract\_landsat\_features.py} on \fn{salmon\_sites/ring\_points.parquet}, output \fn{salmon\_sites/ring/landsat\_tabular}, years 1984--2024 (and the grid years 2014--2024 on \fn{site\_points.parquet}).
+  \item Protocol and library: \fn{riparian\_lib.py}. Experiment: \fn{run\_riparian\_experiment.py} (\fn{--dry-run} scrambles outcomes). Context: \fn{riparian\_extras.py}. This document: \fn{build\_riparian\_report.py}.
+  \item Results: \fn{reports/riparian\_greenness\_experiment/} (\fn{results.csv}, \fn{permutation.json}, \fn{extras.json}, \fn{panel.parquet}).
+\end{itemize}
+
+\end{document}

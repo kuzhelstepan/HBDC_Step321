@@ -1,0 +1,64 @@
+{"gfe_id": 240, "ans": {"forest": 0.43, "water": 0.36, "open_vegetation_or_cleared": 0.13, "bare_or_built": 0.08}}
+{"gfe_id": 1365386, "ans": {"forest": 0.73, "water": 0.025, "open_vegetation_or_cleared": 0.21, "bare_or_built": 0.035}}
+{"gfe_id": 54281, "ans": null}
+{"gfe_id": 15949, "ans": {"forest": 0.58, "water": 0.017, "open_vegetation_or_cleared": 0.378, "bare_or_built": 0.025}}
+{"gfe_id": 1813, "ans": {"forest": 0.635, "water": 0.245, "open_vegetation_or_cleared": 0.112, "bare_or_built": 0.008}}
+{"gfe_id": 2119, "ans": {"forest": 0.61, "water": 0.26, "open_vegetation_or_cleared": 0.11, "bare_or_built": 0.02}}
+{"gfe_id": 26777, "ans": {"forest": 0.68, "water": 0.025, "open_vegetation_or_cleared": 0.115, "bare_or_built": 0.18}}
+{"gfe_id": 510, "ans": {"forest": 0.635, "water": 0.15, "open_vegetation_or_cleared": 0.2, "bare_or_built": 0.015}}
+{"gfe_id": 21, "ans": null}
+{"gfe_id": 769, "ans": {"forest": 0.44, "water": 0.3, "open_vegetation_or_cleared": 0.2, "bare_or_built": 0.06}}
+{"gfe_id": 325, "ans": {"forest": 0.53, "water": 0.44, "open_vegetation_or_cleared": 0.01, "bare_or_built": 0.02}}
+{"gfe_id": 2422, "ans": {"forest": 0.515, "water": 0.39, "open_vegetation_or_cleared": 0.078, "bare_or_built": 0.017}}
+{"gfe_id": 1668, "ans": {"forest": 0.69, "water": 0.21, "open_vegetation_or_cleared": 0.09, "bare_or_built": 0.01}}
+{"gfe_id": 2224, "ans": {"forest": 0.86, "water": 0.02, "open_vegetation_or_cleared": 0.055, "bare_or_built": 0.065}}
+{"gfe_id": 2692, "ans": {"forest": 0.63, "water": 0.13, "open_vegetation_or_cleared": 0.22, "bare_or_built": 0.02}}
+{"gfe_id": 2242, "ans": {"forest": 0.7, "water": 0.1, "open_vegetation_or_cleared": 0.14, "bare_or_built": 0.06}}
+{"gfe_id": 1210, "ans": null}
+{"gfe_id": 1210, "ans": null}
+{"gfe_id": 2243, "ans": {"forest": 0.76, "water": 0.07, "open_vegetation_or_cleared": 0.12, "bare_or_built": 0.05}}
+{"gfe_id": 2243, "ans": null}
+{"gfe_id": 442, "ans": {"forest": 0.12, "water": 0.24, "open_vegetation_or_cleared": 0.54, "bare_or_built": 0.1}}
+{"gfe_id": 442, "ans": {"forest": 0.09, "water": 0.24, "open_vegetation_or_cleared": 0.63, "bare_or_built": 0.04}}
+{"gfe_id": 1796, "ans": {"forest": 0.61, "water": 0.22, "open_vegetation_or_cleared": 0.14, "bare_or_built": 0.03}}
+{"gfe_id": 1796, "ans": {"forest": 0.61, "water": 0.18, "open_vegetation_or_cleared": 0.17, "bare_or_built": 0.04}}
+{"gfe_id": 511, "ans": {"forest": 0.3, "water": 0.43, "open_vegetation_or_cleared": 0.24, "bare_or_built": 0.03}}
+{"gfe_id": 572, "ans": {"forest": 0.8, "water": 0.02, "open_vegetation_or_cleared": 0.14, "bare_or_built": 0.04}}
+{"gfe_id": 1068, "ans": {"forest": 0.84, "water": 0.011, "open_vegetation_or_cleared": 0.102, "bare_or_built": 0.047}}
+{"gfe_id": 511, "ans": {"forest": 0.21, "water": 0.44, "open_vegetation_or_cleared": 0.31, "bare_or_built": 0.04}}
+{"gfe_id": 572, "ans": {"forest": 0.83, "water": 0.018, "open_vegetation_or_cleared": 0.132, "bare_or_built": 0.02}}
+{"gfe_id": 1034, "ans": {"forest": 0.48, "water": 0.28, "open_vegetation_or_cleared": 0.15, "bare_or_built": 0.09}}
+{"gfe_id": 1068, "ans": {"forest": 0.79, "water": 0.01, "open_vegetation_or_cleared": 0.15, "bare_or_built": 0.05}}
+{"gfe_id": 1034, "ans": {"forest": 0.54, "water": 0.25, "open_vegetation_or_cleared": 0.12, "bare_or_built": 0.09}}
+{"gfe_id": 759, "ans": {"forest": 0.29, "water": 0.43, "open_vegetation_or_cleared": 0.17, "bare_or_built": 0.11}}
+{"gfe_id": 2277, "ans": {"forest": 0.53, "water": 0.02, "open_vegetation_or_cleared": 0.28, "bare_or_built": 0.17}}
+{"gfe_id": 2655, "ans": {"forest": 0.43, "water": 0.47, "open_vegetation_or_cleared": 0.04, "bare_or_built": 0.06}}
+{"gfe_id": 759, "ans": {"forest": 0.28, "water": 0.49, "open_vegetation_or_cleared": 0.15, "bare_or_built": 0.08}}
+{"gfe_id": 2277, "ans": {"forest": 0.52, "water": 0.0, "open_vegetation_or_cleared": 0.17, "bare_or_built": 0.31}}
+{"gfe_id": 2655, "ans": {"forest": 0.415, "water": 0.5, "open_vegetation_or_cleared": 0.025, "bare_or_built": 0.06}}
+{"gfe_id": 1005, "ans": {"forest": 0.73, "water": 0.05, "open_vegetation_or_cleared": 0.2, "bare_or_built": 0.02}}
+{"gfe_id": 1005, "ans": {"forest": 0.76, "water": 0.05, "open_vegetation_or_cleared": 0.175, "bare_or_built": 0.015}}
+{"gfe_id": 1356, "ans": {"forest": 0.74, "water": 0.1, "open_vegetation_or_cleared": 0.15, "bare_or_built": 0.01}}
+{"gfe_id": 1413, "ans": {"forest": 0.46, "water": 0.39, "open_vegetation_or_cleared": 0.11, "bare_or_built": 0.04}}
+{"gfe_id": 1356, "ans": {"forest": 0.72, "water": 0.09, "open_vegetation_or_cleared": 0.18, "bare_or_built": 0.01}}
+{"gfe_id": 1624, "ans": {"forest": 0.7, "water": 0.11, "open_vegetation_or_cleared": 0.16, "bare_or_built": 0.03}}
+{"gfe_id": 1413, "ans": {"forest": 0.32, "water": 0.43, "open_vegetation_or_cleared": 0.22, "bare_or_built": 0.03}}
+{"gfe_id": 1090, "ans": {"forest": 0.605, "water": 0.33, "open_vegetation_or_cleared": 0.05, "bare_or_built": 0.015}}
+{"gfe_id": 1624, "ans": {"forest": 0.76, "water": 0.09, "open_vegetation_or_cleared": 0.12, "bare_or_built": 0.03}}
+{"gfe_id": 1588, "ans": {"forest": 0.78, "water": 0.11, "open_vegetation_or_cleared": 0.095, "bare_or_built": 0.015}}
+{"gfe_id": 1090, "ans": {"forest": 0.57, "water": 0.36, "open_vegetation_or_cleared": 0.06, "bare_or_built": 0.01}}
+{"gfe_id": 2442, "ans": {"forest": 0.73, "water": 0.15, "open_vegetation_or_cleared": 0.105, "bare_or_built": 0.015}}
+{"gfe_id": 586, "ans": {"forest": 0.72, "water": 0.24, "open_vegetation_or_cleared": 0.033, "bare_or_built": 0.007}}
+{"gfe_id": 1534, "ans": {"forest": 0.72, "water": 0.2, "open_vegetation_or_cleared": 0.07, "bare_or_built": 0.01}}
+{"gfe_id": 1588, "ans": {"forest": 0.77, "water": 0.125, "open_vegetation_or_cleared": 0.095, "bare_or_built": 0.01}}
+{"gfe_id": 1923, "ans": {"forest": 0.78, "water": 0.15, "open_vegetation_or_cleared": 0.06, "bare_or_built": 0.01}}
+{"gfe_id": 2442, "ans": {"forest": 0.855, "water": 0.11, "open_vegetation_or_cleared": 0.03, "bare_or_built": 0.005}}
+{"gfe_id": 1228, "ans": {"forest": 0.34, "water": 0.53, "open_vegetation_or_cleared": 0.1, "bare_or_built": 0.03}}
+{"gfe_id": 159, "ans": {"forest": 0.94, "water": 0.005, "open_vegetation_or_cleared": 0.035, "bare_or_built": 0.02}}
+{"gfe_id": 586, "ans": {"forest": 0.71, "water": 0.26, "open_vegetation_or_cleared": 0.02, "bare_or_built": 0.01}}
+{"gfe_id": 229, "ans": {"forest": 0.41, "water": 0.4, "open_vegetation_or_cleared": 0.14, "bare_or_built": 0.05}}
+{"gfe_id": 1534, "ans": {"forest": 0.66, "water": 0.24, "open_vegetation_or_cleared": 0.09, "bare_or_built": 0.01}}
+{"gfe_id": 1923, "ans": {"forest": 0.75, "water": 0.16, "open_vegetation_or_cleared": 0.08, "bare_or_built": 0.01}}
+{"gfe_id": 1228, "ans": {"forest": 0.34, "water": 0.46, "open_vegetation_or_cleared": 0.16, "bare_or_built": 0.04}}
+{"gfe_id": 159, "ans": {"forest": 0.84, "water": 0.01, "open_vegetation_or_cleared": 0.11, "bare_or_built": 0.04}}
+{"gfe_id": 229, "ans": {"forest": 0.46, "water": 0.38, "open_vegetation_or_cleared": 0.12, "bare_or_built": 0.04}}

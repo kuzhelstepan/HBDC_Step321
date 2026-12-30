@@ -1,0 +1,148 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[report,sansheads]{style/bigdata}
+
+\begin{document}
+
+\reporttitle{Salmon--Vegetation Experiment}{Predicting future vegetation state from salmon history, climate, site attributes, and current forest structure}{British Columbia salmon census sites with annual VRI vegetation summaries, 2002--2024}
+
+\callout{\lead{Core design:} salmon abundance and presence are \keyterm{predictor features}, not labels. Each observation is indexed by a feature year $t$. The model uses salmon, climate, site, and vegetation information available up to year $t$ to predict vegetation conditions at $t+1$ and over the following three years.}
+
+\section{Research Objective}
+
+The experiment asks whether salmon history helps explain subsequent vegetation persistence or change after accounting for current vegetation, climate, and site characteristics. The analysis is predictive and associational: an apparent salmon--vegetation relationship may represent nutrient subsidies, but it may also reflect shared watershed conditions, habitat quality, land use, or observation patterns.
+
+The main questions are:
+
+\begin{enumerate}
+  \item Can future vegetation composition and structure be predicted from conditions observed up to year $t$?
+  \item Do salmon features improve prediction beyond vegetation history, climate, and site attributes?
+  \item Are relationships stronger for riparian vegetation within narrow stream buffers than for the wider $3\times3$ km landscape?
+\end{enumerate}
+
+\section{Unit of Analysis and Data Sources}
+
+The modelling unit is one prediction row per site-year: \fn{(gfe\_id, year)}. Salmon records are organized by site, survey year, and species. The vegetation predictors come from the clipped and area-aggregated VRI summaries in \fn{data/vegetation-new/}, which cover 2,280 salmon sites for 2002--2024 and a default $3\times3$ km square around each site.
+
+Climate features come from the prepared weather variables in the salmon clean tables, including growing-season and winter temperature, precipitation, snowfall, humidity, wind, and soil temperature. Site attributes include geographic coordinates, DFO area, watershed code, and any available elevation, watershed-size, channel, slope, geology, or land-use variables joined from the clean site tables.
+
+An extension should recompute the same vegetation summaries at multiple distances from the stream or shoreline---for example 0--30 m, 0--100 m, 0--300 m, and the full $3\times3$ km tile. The $3$ km tile is a landscape control, whereas the narrow buffers are the most direct riparian-habitat measurements.
+
+\section{Labels: Future Vegetation Outcomes}
+
+Labels are calculated after the feature year. Two horizons are recommended: \keyterm{next year} ($t+1$) and the \keyterm{mean of the following three years} ($t+1$ to $t+3$). A three-year horizon reduces the effect of one-year VRI projection artefacts and short-lived classification noise.
+
+\begin{tabularx}{\textwidth}{@{}P{5.5cm} X M{2.6cm}@{}}
+  \toprule
+  \thead{Label} & \thead{Definition} & \thead{Type} \\
+  \midrule
+  \fn{vegetated\_\allowbreak nonwater\_\allowbreak pct\_future} & Vegetated land as a percentage of known non-water land, averaged over the label window. & Regression \\
+  \fn{tree\_to\_\allowbreak nontree\_\allowbreak ratio\_future} & Future treed percentage relative to non-treed vegetated percentage; preferably modelled as a log ratio. & Regression \\
+  \fn{conifer\_share\_future} & $100\times \fn{conifer\_pct}/\fn{forest\_pct}$ when forest cover is present. & Regression \\
+  \fn{broadleaf\_share\_future} & $100\times \fn{broadleaf\_pct}/\fn{forest\_pct}$ when forest cover is present. & Regression \\
+  \fn{forest\_pct\_future} & Future treed percentage of the clip box. & Regression \\
+  \fn{crown\_closure\_future} & Future mean crown closure. & Regression \\
+  \fn{height\_future} & Future mean projected stand height. & Regression \\
+  \fn{opening\_pct\_future} & Future percentage classified as recent opening/clearing. & Regression \\
+  \fn{forest\_loss\_3yr} & Current forest percentage minus the mean forest percentage over $t+1$ to $t+3$. & Regression \\
+  \fn{vegetation\_\allowbreak decline\_flag} & One when forest cover declines by at least five percentage points over the next three years. & Classification \\
+  \fn{disturbance\_flag} & One when the opening percentage reaches at least 10\% or rises by at least five percentage points. & Classification \\
+  \bottomrule
+\end{tabularx}
+
+For the vegetated non-water fraction, the preferred formula is
+
+\[
+100\frac{\fn{forest\_pct}+\fn{nontreed\_veg\_pct}}
+{\fn{forest\_pct}+\fn{nontreed\_veg\_pct}+\fn{nonveg\_land\_pct}},
+\]
+
+when the denominator is positive. This avoids treating unclassified or missing VRI area as water or exposed land. Composition labels should be missing---not zero---when future forest cover is zero.
+
+\section{Features}
+
+\subsection{Salmon predictors at or before year $t$}
+
+Salmon variables describe abundance history and species composition. They must not include observations after the feature year.
+
+\begin{itemize}
+  \item Presence in year $t$ and proportion of present years over the previous three and five years.
+  \item Current spawner abundance and \fn{log1p} abundance.
+  \item Abundance in years $t-1$ and $t-2$.
+  \item Rolling three-year and five-year mean abundance.
+  \item Abundance relative to the site's historical median.
+  \item Years since the last recorded presence.
+  \item Five-year abundance trend and whether abundance increased or declined.
+  \item Separate current and lagged abundances for Chinook, coho, sockeye, pink, chum, and steelhead where available.
+\end{itemize}
+
+Observed absence, missing surveys, and zero abundance must remain distinct. A site with no record is not automatically a confirmed zero.
+
+\subsection{Current and lagged vegetation predictors}
+
+\begin{itemize}
+  \item \fn{forest\_pct}, \fn{conifer\_pct}, \fn{broadleaf\_pct}, \fn{mixed\_pct}, \fn{non\_treed\_veg\_pct}, \fn{water\_pct}, \fn{non\_veg\_land\_pct}, and \fn{opening\_pct}.
+  \item Vegetated non-water percentage and tree-to-non-tree log ratio, calculated with the same formulas as the labels but only from inputs at or before $t$.
+  \item Conifer and broadleaf shares of forest cover.
+  \item Mean and median age, height, crown closure, basal area, and site index.
+  \item Live and dead stems per hectare and live and dead stand volume.
+  \item Height-to-age, crown-closure-to-age, and basal-area-to-age ratios.
+  \item Estimated mean stem diameter from basal area and live stems/ha, and its ratios to age and height.
+  \item Dominant species, dominant-species percentage, species richness, and Shannon diversity calculated from species shares.
+  \item One-year and three-year vegetation changes and trends.
+\end{itemize}
+
+\subsection{Climate and site predictors}
+
+Climate features should include current and lagged growing-season temperature, winter temperature, precipitation, snowfall, and rolling one- and three-year climate means. Temperature anomalies relative to each site's own historical climate are preferable to raw values alone because they separate temporal anomalies from persistent north--south and elevation gradients.
+
+Site predictors include latitude, longitude, DFO area, watershed identifiers, elevation and channel attributes where available, and the spatial block used for validation. Identifiers used only for grouping should not be supplied as ordinary numeric predictors.
+
+\section{Models and Ablation Tests}
+
+The first model should be gradient-boosted trees---LightGBM, XGBoost, or CatBoost---because the predictors include correlated continuous variables, missing values, thresholds, and interactions. Regression labels use squared-error or Huber loss; binary labels use logistic loss. A temporal neural model can be tested later using the Landsat tabular time series.
+
+Four nested feature sets isolate the contribution of salmon:
+
+\begin{enumerate}
+  \item \lead{Persistence baseline:} previous vegetation value carried forward.
+  \item \lead{Vegetation + climate:} current/lagged vegetation and climate only.
+  \item \lead{Vegetation + climate + site:} the preceding set plus static watershed attributes.
+  \item \lead{Full model:} the preceding set plus salmon history.
+\end{enumerate}
+
+The change from set 3 to set 4 is the experiment's key salmon ablation. Separate results should also be reported for riparian buffers and the full $3\times3$ km landscape.
+
+\section{Validation Design}
+
+Rows must be split without leakage across both time and space:
+
+\begin{itemize}
+  \item \lead{Temporal validation:} train on feature years through 2011, validate on later years, and reserve the most recent years as a final test.
+  \item \lead{Spatial validation:} hold out complete watersheds or fixed geographic blocks so the same river cannot appear in multiple folds.
+  \item \lead{Optional leave-one-river-out validation:} assess transfer to entirely unseen sites.
+\end{itemize}
+
+No feature may use salmon, weather, or vegetation observations after year $t$. The `is\_ref\_year\_updated` information and reference-year lags should be retained so analyses can distinguish real inventory updates from projections. Results should be reported by species group, future horizon, and buffer scale.
+
+Regression metrics should include MAE and RMSE; classification metrics should include balanced accuracy, ROC-AUC, precision-recall AUC, and calibration. A model is useful only if it beats persistence and the no-salmon ablation on held-out periods and places.
+
+\section{Interpretation and Limitations}
+
+A positive salmon contribution does not by itself prove that salmon cause vegetation change. Productive watersheds may simultaneously support salmon and productive riparian forests. Conversely, a weak effect over a $3\times3$ km tile does not rule out a local nutrient effect within a few metres of the stream.
+
+VRI attributes are projected inventory estimates rather than annual field measurements. Reference-year lag, stand-boundary changes, projected age/height/volume, and classification differences across releases can create apparent vegetation changes. Buffer-scale analysis, reference-year sensitivity checks, and separate reporting for genuinely updated polygons are therefore essential.
+
+\section{Expected Outputs}
+
+The experiment should produce:
+
+\begin{enumerate}
+  \item A modelling-ready site-year table with explicit feature and label years.
+  \item Baseline and ablation results for each vegetation label.
+  \item Spatial and temporal validation scores.
+  \item Feature-importance and partial-dependence summaries.
+  \item Separate maps or tables for the $3\times3$ km landscape and narrow riparian buffers.
+  \item A hindcast-ready pipeline for applying the validated Landsat-based vegetation features before 2002.
+\end{enumerate}
+
+\end{document}

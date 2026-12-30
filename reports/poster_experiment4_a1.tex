@@ -1,0 +1,143 @@
+\documentclass[17pt, a1paper, portrait, blockverticalspace=6mm]{tikzposter}
+\usepackage{style/bigdata-poster}
+
+\setpostertitle{Does Salmon Spawning Green the Riverbank?}
+\setposterauthors{\teamdevelopers}
+\setposterinstitute{\teamgroup\\\teamsupervisorrole: \teamsupervisor}
+\setsubtitle{Experiment 4: a satellite test of the conclusions in Dennert (2023) on 1{,}557 British Columbia rivers, 1984--2024}
+
+\begin{document}
+\maketitle
+
+\begin{columns}
+
+  % ------------------------------------------------------- left: context, data, methods
+  \column{0.28}
+
+  \pblock{Introduction}{
+    \begin{itemize}
+      \item \lead{Context:} Dead salmon fertilise the forest beside the stream. Dennert (2023) studied this with leaf measurements.
+      \item \lead{Gap:} Leaf traits cannot be seen from space.
+      \item \lead{Goal:} Validate the conclusions a satellite can check, on many more rivers: does stream-edge vegetation get greener after years with more spawning salmon?
+      \item \lead{Hypotheses,} fixed before any outcome was seen: \keyterm{H1} edge NDVI rises with exposure; \keyterm{H2} edge minus far NDVI rises; \keyterm{H3} stronger in the central coast.
+    \end{itemize}
+  }
+
+  \pblock{Data at a glance}{
+    \tablegap{stats}
+    \begin{tabularx}{\linewidth}{*{2}{C}}
+      \stat{1{,}557}{rivers} & \stat{32{,}072}{site-years}\\[0.6em]
+      \stat{41}{years, 1984--2024} & \stat{4.2\,M}{records analysed}\\[0.6em]
+      \stat{20{,}621}{Landsat scenes} & \stat{296\,GB}{stored locally}\\
+    \end{tabularx}
+
+  }
+
+  \pblock{Methodology}{
+    \lead{Exposure.} $x_{s,t}=\ln(1+D3_{s,t})$, where $D3$ is the mean kg of chum (3.1~kg per fish) and pink (1.05~kg) per metre of river over the previous three surveyed years. Zero in 13\% of site-years.
+
+    \lead{Model.}
+    \[\text{NDVI}_{s,t}=\beta\,x_{s,t}+\alpha_s+\gamma_{a(s),t}+\varepsilon_{s,t}\]
+    \begin{itemize}
+      \item $\alpha_s$: river effect; $\gamma_{a,t}$: area-by-year effect (weather, sensor).
+      \item Standard errors clustered by river; Holm correction.
+    \end{itemize}
+    Tested on simulated data first: a true slope of 0.01 was recovered as 0.0098.
+  }
+
+  \pblock{Project context}{\projectcontextposter}
+
+  % ------------------------------------------------------- centre: pipeline and figures
+  \column{0.44}
+
+  \pblock{Analytical pipeline}{
+    \centering
+    \begin{tikzpicture}[pipeline]
+      \node[box] (a) at (0,19mm) {\nodetitle{Salmon counts}\\chum, pink};
+      \node[box] (b) at (0,-19mm) {\nodetitle{Landsat}\\summer composites};
+      \node[box] (c) at (56mm,19mm) {\nodetitle{Exposure} $x$\\$\ln(1+D3)$};
+      \node[box] (d) at (56mm,-19mm) {\nodetitle{Greenness}\\median NDVI};
+      \node[wide] (e) at (112mm,-1mm) {\nodetitle{Panel}\\1{,}557 rivers,\\32{,}072 site-years};
+      \node[wide] (f) at (168mm,-1mm) {\nodetitle{Tests}\\H1--H3, placebo, permutation};
+      \draw[->] (a) -- (c); \draw[->] (b) -- (d); \draw[->] (c) -- (e); \draw[->] (d) -- (e); \draw[->] (e) -- (f);
+    \end{tikzpicture}
+  }
+
+  \pblock{Sampling points}{
+    \begin{tikzfigure}[Edge: 16 points on rings at 60 and 120~m from the census site. Far: 16 points at 1.2--1.7~km. Outcome: median NDVI of vegetated pixels per site and year.]
+      \plotfig{small}{figures/poster_exp4_geometry.png}
+    \end{tikzfigure}
+  }
+
+  \pblock{The analysis sample}{
+    \begin{tikzfigure}[Yearly means over different rivers each year; descriptive only.]
+      \plotfig{small}{figures/poster_exp4_data.png}
+    \end{tikzfigure}
+  }
+
+  \pblock{Results}{
+    \centering
+    \tablegap{results}
+    \begin{tabular}{l r r r r}
+      \toprule
+      \thead{Test} & \thead{Slope} & \thead{95\% interval} & \thead{$p$} & \thead{Holm}\\
+      \midrule
+      H1 edge NDVI & $+0.0021$ & $[-0.0018,\,+0.0061]$ & 0.294 & 0.294\\
+      H2 edge $-$ far & $+0.0030$ & $[-0.0011,\,+0.0071]$ & 0.146 & 0.219\\
+      H3 central coast & $-0.0075$ & $[-0.0172,\,+0.0022]$ & 0.129 & 0.935\\
+      \bottomrule
+    \end{tabular}
+
+    \lead{No hypothesis is supported.} Permutation $p$: 0.173 (H1), 0.070 (H2).\tablenote{Slopes in NDVI per unit of $\ln(1+\text{kg/m})$; for H3 the row is the interaction.}
+  }
+
+  \pblock{Rebuilding the past}{
+    A gradient-boosted model (LightGBM) learns how a polygon looked in an earlier year from that year's Landsat and its inventory in a later \emph{anchor} year. Experiment~4 uses the Landsat imagery directly; the rebuilt inventory adds no signal here.
+    \begin{tikzfigure}[Gain over ``copy the later inventory back'' on unseen $50\times50$~km blocks, 2002--2011.]
+      \plotfig{compact}{figures/poster_hind_skill.png}
+    \end{tikzfigure}
+  }
+
+  % ------------------------------------------------------- right: findings, limits, conclusion
+  \column{0.28}
+
+  \pblock{Key Findings}{
+    \begin{itemize}
+      \item \lead{Small:} one standard deviation of a river's own exposure moves NDVI by 0.0007.
+      \item \lead{Excluded:} slopes above about 0.0057.
+      \item \lead{Wrong sign} in the central coast: $-0.0037$, against $+0.0038$ elsewhere.
+      \item \lead{Timing unresolved:} future exposure gives a similar slope ($+0.0023$).
+    \end{itemize}
+  }
+
+  \pblock{Interpretation \& Limits}{
+    NDVI saturates in dense vegetation, so a leaf-area response would barely reach it. The null result does \emph{not} test the leaf-trait findings.
+    \begin{itemize}
+      \item Density uses the whole river length; census sites are not stream-bank plots.
+    \end{itemize}
+  }
+
+  \pblock{Robustness Checks}{
+    Placebo and permutation tests, other indices, all five species, climate controls and sub-periods: nothing consistent emerges.
+  }
+
+  \pblock{Conclusion}{
+    \begin{itemize}
+      \item Years with more spawning salmon were not followed by greener stream-edge vegetation.
+      \item The leaf-trait findings are neither confirmed nor refuted.
+    \end{itemize}
+  }
+
+  \pblock{LLM image screening: validation}{\input{inc/llm_validation_poster}}
+
+  \pblock{References}{
+    \referencestyle
+    \begin{enumerate}
+      \item Dennert, A. M. (2023). \worktitle{The influence of salmon-derived nutrients in coastal plant communities}. PhD thesis, Simon Fraser University.
+      \item Gorelick, N., et al. (2017). Google Earth Engine. \journal{Remote Sens. Environ.} 202:18--27.
+    \end{enumerate}
+    {\notestyle Data: DFO NuSEDS; USGS Landsat via Earth Engine. Code written with Claude Code (Anthropic) under the researcher's direction; not reviewed line by line.}
+  }
+
+\end{columns}
+\end{document}

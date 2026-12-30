@@ -1,0 +1,42 @@
+{
+  "seed": 42,
+  "max_polygons": null,
+  "anchors_per_target": 2,
+  "targets": [
+    "bclcs_l2",
+    "opening",
+    "crown_closure",
+    "proj_height_1",
+    "basal_area",
+    "live_stand_vol_125"
+  ],
+  "train_years": [
+    2012,
+    2023
+  ],
+  "backtest_years": [
+    2002,
+    2011
+  ],
+  "min_backtest_anchor": 2012,
+  "final_years": [
+    2002,
+    2023
+  ],
+  "hindcast_years": [
+    1984,
+    2001
+  ],
+  "hindcast_anchor": 2002,
+  "rounds": 800,
+  "learning_rate": 0.05,
+  "early_stopping_rounds": 50,
+  "num_leaves": 63,
+  "min_data_in_leaf": 100,
+  "checkpoint_every": 50,
+  "gate_min_f1_gain": 0.03,
+  "low_clear_obs": 2,
+  "threads": 0,
+  "exp_id": "vri_hindcast_v1",
+  "created": "2026-12-29T20:22:38"
+}

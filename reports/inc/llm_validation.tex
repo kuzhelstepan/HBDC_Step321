@@ -1,0 +1,81 @@
+\section{Validation of LLM image screening}\label{sec:llmval}
+\lead{Purpose.} A language model that can read satellite images might clean up the inputs before a model is trained: it could outline forest, water, grass and built-up areas, flag forest lost to fire or cutting, and point to river reaches where bears are most likely to feed on salmon and carry carcasses into the forest. We tested these three ideas on small samples with a local model (\fn{gemma4:26b} through Ollama) and a vendor model (\fn{deepseek-flash} through its API). The screening is a pilot. None of its output is used as a feature or a filter in the experiments reported above.
+
+\subsection{Flagging forest loss}
+\lead{Test.} For 24 sites with a persistent drop in vegetation index over at least three forested grid points between 1988 and 2005 (events) and 24 sites without one (controls), the model saw the Landsat tile one to three years before and after the event year and was asked whether forest had been cut, burned or lost to a slide. Pairs with more than 12\% missing pixels, mostly Landsat~7 stripe gaps, were dropped; this removed 51 of 98 candidate event sites.
+
+\lead{Result.} The vendor model with both dates in one labelled image finds 24 of 24 events with 1 false alarm in 24 controls (AUC 1.00). Shown the two dates as separate images, the local model finds only 10 events; the vendor model handles both formats (23 of 24 events, 3 false alarms, with separate images), while the local model needs both dates in one image to reach 23 of 24 at the cost of 10 false alarms. The reference is built from the same vegetation index, so the agreement with it (AUC 0.93 for the index alone) is not independent evidence; we checked the misses and false alarms by eye. Two choices were made after seeing first results and should be counted as tuning: an open-water mask on the reference (the first version counted coastal water as forest) and the side-by-side prompt, tried once.
+
+\begin{table*}[!t]
+\tablestylefine
+\tablegap{snug}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\thead{Model} & \thead{Prompt} & \thead{Events found} & \thead{False alarms} & \thead{AUC} \\
+\midrule
+Local (gemma4:26b) & two images & 10 of 24 & 1 of 24 & 0.70 \\
+Local (gemma4:26b) & side by side & 23 of 24 & 10 of 24 & 0.94 \\
+Vendor (DeepSeek) & two images & 23 of 24 & 3 of 24 & 0.95 \\
+Vendor (DeepSeek) & side by side & 24 of 24 & 1 of 24 & 1.00 \\
+Spectral reference (NBR, not independent) & & & & 0.93 \\
+\bottomrule
+\end{tabular}
+\caption{Forest-loss screening on before/after Landsat tile pairs: sites with a persistent drop in vegetation index over forested grid points (events) and sites without one (controls). AUC ranks tiles by the model's own estimate of the share of the tile lost.}
+\label{tab:llmdist}
+\end{table*}
+
+\subsection{Outlining land cover}
+\lead{Test.} For 40 random sites the model estimated the shares of forest, water, open or cleared land, and bare or built ground in a Sentinel-2 tile. The reference is the inventory class at the site's 25 grid points.
+
+\lead{Result.} The vendor model estimates forest slightly better than a simple spectral rule (0.095 against 0.116) but water worse (0.064 against 0.051), and overall it does not beat the rule (0.073 against 0.066); the local model is worse (0.091 against 0.074). Neither separates bare or built ground, which is nearly absent in these tiles. A language model adds nothing here that the Landsat bands do not already give, so land cover should be derived from the bands or the inventory.
+
+\begin{table*}[!t]
+\tablestylefine
+\tablegap{snug}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\thead{Method} & \thead{Forest} & \thead{Water} & \thead{Open or cleared} & \thead{Bare or built} & \thead{All} \\
+\midrule
+Local model ($n=40$) & 0.14 & 0.08 & 0.09 & 0.05 & 0.09 \\
+Spectral rule, same sites & 0.13 & 0.05 & 0.11 & 0.01 & 0.07 \\
+Vendor model ($n=36$) & 0.10 & 0.06 & 0.09 & 0.04 & 0.07 \\
+Spectral rule, same sites & 0.12 & 0.05 & 0.09 & 0.01 & 0.07 \\
+Predict the average, local sites & 0.20 & 0.14 & 0.12 & 0.01 & 0.12 \\
+\bottomrule
+\end{tabular}
+\caption{Mean absolute error of the estimated land-cover shares of 3~km tiles from Sentinel-2 imagery, against the BC inventory classes at the 25 grid points of each site (2017). The spectral rule uses untuned thresholds on Landsat. Four vendor-model answers could not be parsed.}
+\label{tab:llmlc}
+\end{table*}
+
+\subsection{Tracing the river and locating bear feeding spots}
+\lead{Test.} We asked each model to trace the main channel upstream from the site, rate the tile for bear fishing, and mark up to five likely feeding spots. Known feeding spots at this resolution are not published, so we used bear sightings in the salmon season (August to November; GBIF, 159 within 150~m accuracy) inside the 3~km site tiles as a proxy and compared them with tiles from the same DFO areas without any sighting. Sightings come almost entirely from a citizen-science app and follow where people go, so this proxy is biased toward accessible places.
+
+\lead{Result.} The idea is not supported. Tile ratings do not separate tiles with sightings from controls (AUC 0.41 and 0.53, intervals include 0.5), and salmon escapement alone does about as well. Suggested spots lie closer to sightings than the tile centre does, but no closer than random points placed in the central 1.5~km around the river. The channel trace was returned for most tiles, but flow direction is often ``unclear'' and the trace was not scored against a mapped river. Rated suitability is unrelated to the riparian greenness contrast of Experiment~4.
+
+\begin{table*}[!t]
+\tablestylefine
+\tablegap{snug}
+\begin{tabularx}{\textwidth}{@{}Xcc@{}}
+\toprule
+\thead{Check} & \thead{Local} & \thead{Vendor} \\
+\midrule
+Tiles answered (of 60) & 55 & 60 \\
+Tile-level AUC, bear sightings vs matched controls & 0.53 [0.39, 0.68] & 0.41 [0.27, 0.56] \\
+AUC of salmon escapement alone & 0.57 & 0.56 \\
+Suggested spots vs random points (whole tile) & 704 vs 930 m, $p=0.05$ & 698 vs 779 m, $p=0.30$ \\
+Suggested spots vs random points (central 1.5 km) & 704 vs 846 m, $p=0.28$ & 698 vs 777 m, $p=0.90$ \\
+Upstream path returned & 71\% & 98\% \\
+Correlation of suitability with riparian greenness contrast & -0.08 ($p=0.55$) & 0.06 ($p=0.66$) \\
+\bottomrule
+\end{tabularx}
+\caption{Bear feeding-spot pilot: 30 tiles with at least two salmon-season bear sightings (GBIF, almost all iNaturalist) and 30 controls from the same DFO areas. Spot distances compare the median distance from each sighting to the nearest suggested spot (159 sightings in 30 tiles for the vendor model).}
+\label{tab:llmbear}
+\end{table*}
+
+\subsection{What this means for training}
+\begin{itemize}
+  \item \lead{Use as a screen only.} Vendor-model flags of forest loss can pre-select pairs for review, but each flag needs a check against a fire or harvest layer or a vegetation-index drop, because 1~in~24 controls was still flagged and the reference is partly circular.
+  \item \lead{Do not use for land cover.} The spectral bands and the inventory give the same shares at lower cost and without parse failures.
+  \item \lead{Do not use for bear feeding spots} until a mapped set of feeding sites exists (for example camera or telemetry records), and until the channel trace is scored against a river layer.
+\end{itemize}
+\lead{Limits.} Samples are small (48 tile pairs, 40 sites, 60 tiles), the results are for one prompt per task, and the vendor model reasons before answering, so its output varies slightly between runs. Pilot scripts and answers are in \fn{reports/llm\_disturbance\_pilot} and \fn{reports/llm\_bear\_pilot}.

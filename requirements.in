@@ -1,0 +1,15 @@
+# Top-level dependencies (pinned versions are frozen in requirements.txt)
+pandas
+numpy
+pyarrow
+openpyxl
+matplotlib
+pillow
+requests
+earthengine-api
+geemap
+ipykernel
+nbformat
+nbclient
+nbconvert
+scikit-learn

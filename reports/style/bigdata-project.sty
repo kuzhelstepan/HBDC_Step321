@@ -1,0 +1,44 @@
+%% bigdata-project.sty -- project identity shared by every report and poster: topic, research questions, rationale, team.
+%% Wording of the topic and the two questions follows "HsBDC-Research Question, Rationale, and Topic.docx".
+%% Change a name or a sentence here and all documents follow; no document repeats this text.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style/bigdata-project}[2026/12/30 project topic, research questions and team]
+
+%% ---------------------------------------------------------------- topic, questions, rationale
+\newcommand{\projecttopic}{Predictive Modeling of BC Coastal Temperate Rainforest Carbon Sink Degradation Driven by Decreasing Wild Salmon Biomass Inputs}
+\newcommand{\projectrqlong}{To what extent will the projected loss of marine-derived nutrients from declining salmon populations accelerate nutrient depletion and restrict the carbon sequestration capacity of British Columbia's coastal temperate rainforests over the next 25 years (up to 2051)?}
+\newcommand{\projectrqwork}{To what extent are Pacific salmon escapement in earlier years and local climate (temperature, precipitation) associated with annual vegetation, measured as satellite greenness (NDVI) and forest-inventory structure, at salmon-bearing rivers across British Columbia, 1984--2024, and does salmon history improve forecasts of that vegetation?}
+\newcommand{\projectrqworkshort}{To what extent are earlier-year salmon escapement and climate associated with vegetation (NDVI and forest-inventory structure) at British Columbia salmon rivers, 1984--2024?}
+\newcommand{\projectscope}{This work covers the first link of the project chain: whether historical salmon escapement is associated with vegetation at salmon-bearing rivers across British Columbia, coast to interior. It does not measure carbon storage, soil nutrients or isotopes, and does not project to 2051.}
+\newcommand{\projectrationale}{The steady decline of wild Pacific salmon threatens British Columbia's coastal temperate rainforests, which grow on leached, nutrient-poor soils and rely on marine-derived nutrients that salmon carry inland. Learning how the loss of this natural fertiliser affects tree growth over time can help conservation groups, Indigenous communities and forestry managers adjust ecological policy and plan timber harvesting before the ecosystem reaches a tipping point. The question can be answered with open data: NuSEDS escapement counts, satellite vegetation records and forest inventory data.}
+
+%% ---------------------------------------------------------------- team
+\newcommand{\teamsupervisor}{Erich Maclean}
+\newcommand{\teamsupervisorrole}{Scientific supervisor and mentor}
+\newcommand{\teamdevelopers}{Stepan Kuzhel, Ridhima and Jay Ondic}
+\newcommand{\teamdevelopersrole}{Developers}
+\newcommand{\teaminstitution}{Canada High School Big Data Challenge}
+\newcommand{\teamplace}{Calgary, Alberta}
+\newcommand{\teamgroup}{\teaminstitution, \teamplace}
+
+%% \teamline: one-line team credit for a title block or poster footer
+\newcommand{\teamline}{\textbf{\teamdevelopersrole:} \teamdevelopers. \textbf{\teamsupervisorrole:} \teamsupervisor. \teamgroup.}
+
+%% \projectcontext: the standard "Project context" block (topic, question, rationale, team) for papers and reports
+\newcommand{\projectcontext}{%
+  \lead{Topic.} \projecttopic.\par
+  \lead{Long-term question (motivation).} \projectrqlong\par
+  \lead{Question addressed here.} \projectrqwork\par
+  \lead{Scope.} \projectscope\par
+  \lead{Rationale.} \projectrationale\par
+  \lead{Team.} \teamline\par}
+
+%% \teamcredit: team line directly under a report title (muted, small)
+\newcommand{\teamcredit}{\par\smallskip{\small\color{muted}\teamline}\par}
+
+%% \projectcontextposter: body of the poster block "Project context"
+\newcommand{\projectcontextposter}{%
+  \begin{itemize}
+    \item \lead{Topic:} \projecttopic.
+    \item \lead{Question addressed:} \projectrqworkshort{} \emph{First link only: no carbon or 2051 projection.}
+  \end{itemize}}

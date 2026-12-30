@@ -1,0 +1,18 @@
+outcome,label,primary (adjusted),no minimum gap,pairs within 50 km,gap >= 0.4,every pair weighted equally
+forest_pct,Forest cover (%),0.145,0.112,0.196,0.076,0.026
+veg_nonwater_pct,Vegetated non-water (%),0.076,0.049,0.078,0.056,-0.037
+tree_ratio_log,Tree : non-tree (log),-0.175,-0.167,-0.088,-0.181,-0.359
+conifer_share,Conifer share of forest (%),-0.093,-0.092,-0.112,-0.061,-0.202
+broadleaf_share,Broadleaf share of forest (%),0.052,0.022,0.055,0.074,0.282
+opening_pct,Openings (%),0.057,0.014,0.014,0.045,0.195
+height_mean_w,Canopy height (m),0.226,0.233,0.232,0.247,0.178
+crown_closure_mean_w,Crown closure (%),0.12,0.133,0.154,0.039,-0.183
+age_mean_w,Stand age (yr),-0.121,-0.082,-0.106,-0.21,-0.088
+basal_area_mean_w,Basal area,0.108,0.12,0.103,0.05,0.035
+site_index_mean_w,Site index,0.22,0.195,0.202,0.343,0.27
+live_volume_125_mean_w,Live volume,0.18,0.162,0.171,0.221,0.055
+chg_forest_pct,Change: Forest cover (%),0.122,0.205,0.138,-0.045,0.077
+chg_veg_nonwater_pct,Change: Vegetated non-water (%),0.072,0.13,0.091,-0.038,-0.11
+chg_opening_pct,Change: Openings (%),0.022,0.031,0.034,0.038,0.134
+chg_height_mean_w,Change: Canopy height (m),-0.283,-0.253,-0.247,-0.079,-0.194
+chg_crown_closure_mean_w,Change: Crown closure (%),-0.206,-0.109,-0.197,-0.211,-0.114

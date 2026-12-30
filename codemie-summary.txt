@@ -1,0 +1,70 @@
+Investigation status: do salmon influence riverbank vegetation in coastal BC?
+
+I read the README, all three notebooks and the map script. I also checked the data on disk, because the README is out of date.
+
+Where the investigation stands
+
+Research question. The project asks whether declining wild-salmon escapement (the fish returning to spawn) reduces vegetation productivity and carbon uptake in the forest along streams. The mechanism is marine-derived nitrogen delivered by spawning fish.
+
+There are two code lines.
+- Prototype. bc_coastal_rainforest_salmon_carbon_(1).ipynb.txt is an earlier Colab notebook with the full modelling workflow and its results.
+- Current pipeline. datapreparation.ipynb and download_river_images.ipynb are a rebuilt, cleaner data layer. It has no modelling or outcome variable yet.
+
+Data layer (current pipeline)
+
+Salmon data (DFO NuSEDS). 421k raw rows were cleaned to 203,396 site×species×year rows and 89,298 site-years.
+- Years run 1923–2025, with five species.
+- 2,442 rivers are keyed by gfe_id, and 2,280 of them have coordinates.
+- Cleaning steps are sound: species filter, "NONE OBSERVED" treated as a true zero, duplicate populations summed, and outliers flagged rather than dropped.
+
+Imagery. The README says no tiles were downloaded, but that is stale. All 2,280 tiles are on disk (77 MB), and the registry shows 0 errors.
+- Each tile is a 1 km Sentinel-2 true-colour PNG, 256 px, centred on the census site.
+- Every image is from summer 2025: Aug 1,478, Jun 271, Jul 280, Sep 251. They come from 122 scenes across 87 Sentinel-2 grid tiles.
+- Tile and river folder names are consistent, and the map script (interactive_map.html) works from the registry.
+
+Temporal overlap with Sentinel-2 (2017 onwards).
+- 1,183 sites have a salmon record from 2017 onwards.
+- 1,001 sites have at least 10 survey years since 2000.
+
+Earlier modelling results (prototype)
+
+The prototype ran on 663 coastal sites (Fraser and interior areas excluded). The outcome was MODIS NPP (net primary productivity) in a 500 m buffer, with Sentinel-2 EVI/NDVI at 100 m as alternatives. It used random forest with held-out DFO statistical areas, plus OLS.
+
+┌────────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                Test                │                                                Result                                                │
+├────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ RF with vs without salmon          │ R² 0.892 vs 0.897, so ΔR² = −0.004                                                                   │
+├────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ OLS salmon terms                   │ p = 0.17 (biomass), 0.46 (change), 0.85 (leaching index)                                             │
+├────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 100 m buffer                       │ Same result: ΔR² −0.0015                                                                             │
+├────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Sentinel-2 EVI, 50 spatial splits  │ Mean ΔR² +0.008, against a null of −0.010                                                            │
+├────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Sentinel-2 NDVI, 50 spatial splits │ Mean ΔR² +0.019, positive in 76% of splits. This is the only weak hint, and its interval spans zero. │
+└────────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Temperature and latitude explain almost everything, and salmon add nothing detectable. The LLM review at the end of the prototype notebook gave the verdict "not supported". It also noted that the design can't test the claim: MODIS NPP is circular with greenness and climate, the pixels are too coarse, and the data are cross-sectional.
+
+Problems I found
+
+1. The PNGs can't give a vegetation index. They are 8-bit RGB stretched to 0–3000, with no NIR band, so NDVI/EVI can't be computed from them. They only suit visual or CNN work. The prototype got its indices straight from Earth Engine.
+2. Tile quality is uneven.
+   - 73 tiles are more than 20% empty, and 42 are more than 50% empty. Four are essentially blank, e.g. ROGERS_CREEK__2006 and NAHMINT_RIVER__1270. The cause is scene-edge clipping.
+   - The cloud filter works on the whole scene, not the 1 km tile.
+   - My crude colour heuristic flags 879 tiles as mostly water, so many sites sit on lakes or estuaries.
+   - 539 tiles are 255 px wide instead of 256.
+3. The imagery is a single 2025 snapshot. It can't show change over time, and only 391 sites have a 2025 salmon survey.
+4. Zeros are ambiguous. A zero count can mean "none seen" or "not reported". The README already flags this.
+5. The two code lines aren't reconciled. The prototype's coastal filter, biomass conversion and 1980–99 vs 2010–25 baseline logic aren't in the new notebooks.
+6. Security. earth-engine-key.json (a service-account private key) is in the project root and isn't in .gitignore. Add it before this folder goes into git or gets shared.
+
+Suggested next steps
+
+1. Pick the vegetation outcome and pull it from Earth Engine as NDVI/EVI composites for each year 2017–2025. Mask to a 10–50 m riparian strip using WorldCover and surface water, so lakes and estuary pixels drop out.
+2. Build a site×year panel: lagged escapement against vegetation, with site fixed effects. This tests change over time rather than the climate gradient that swamped the earlier models.
+3. Filter sites on tile validity, land fraction and survey quality. Control for climate and disturbance such as logging and fire.
+4. Port the prototype's coastal filter and spatial cross-validation with shuffled-null checks into the new notebooks.
+5. Update the README status.
+
+I haven't written an artifact. I can turn this into a one-page report if you want to share it.

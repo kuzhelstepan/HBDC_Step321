@@ -1,0 +1,115 @@
+\documentclass[17pt, a1paper, portrait, blockverticalspace=6mm]{tikzposter}
+\usepackage{style/bigdata-poster}
+
+\setpostertitle{Does Vegetation Depend on Salmon?}
+\setposterauthors{\teamdevelopers}
+\setposterinstitute{\teamgroup\\\teamsupervisorrole: \teamsupervisor}
+\setsubtitle{Experiments 1, 2, 3 and 3b repeated over 1984--2024, after Dennert (2023)\subtitlelegend{Crimson blocks: primary task}{Navy blocks: supplementary task (reconstruction of 1984--2001)}}
+
+\begin{document}
+\maketitle
+
+\begin{columns}
+
+  % ------------------------------------------------------- left: context, data, methods
+  \column{0.28}
+
+  \pblock{Introduction}{
+    \begin{itemize}
+      \item \lead{Context:} Dennert (2023) shows that salmon-derived nutrients shape coastal plant communities.
+      \item \lead{Primary goal:} validate, with independent data on 2{,}280 census sites, whether vegetation depends on salmon.
+      \item \lead{Supplementary task:} vegetation records start in 2002, so 1984--2001 is rebuilt from Landsat and the experiments are repeated on the longer record.
+    \end{itemize}
+  }
+
+  \pblock{Data at a glance}{
+    \tablegap{stats}
+    \begin{tabularx}{\linewidth}{*{2}{C}}
+      \stat{2{,}280}{salmon sites} & \stat{93{,}480}{site-years}\\[0.6em]
+      \stat{41}{years, 1984--2024} & \stat{7.4\,M}{records analysed}\\[0.6em]
+      \stat{30{,}999}{Landsat scenes} & \stat{296\,GB}{stored locally}\\
+    \end{tabularx}
+  }
+
+  \pblock{Methodology}{
+    \begin{itemize}
+      \item \lead{Exp. 1:} 2{,}280 rivers; does salmon history improve forecasts of vegetation?
+      \item \lead{Exp. 2:} 205 rivers with changing salmon presence.
+      \item \lead{Exp. 3:} 586 sites in 53 ocean-entry groups; consistent vs.\ intermittent salmon.
+      \item \lead{Exp. 3b:} 19{,}716 river pairs tested.
+    \end{itemize}
+    Three panels are compared: the \emph{original} 2002--2024, a \emph{carried-flat control} holding 2002 values before 2002, and the \emph{extended} panel with modeled 1984--2001.
+  }
+
+  \pblock{Project context}{\projectcontextposter}
+
+  % ------------------------------------------------------- centre: figures
+  \column{0.44}
+
+  \pblock{Results: no forecast gain}{
+    \begin{tikzfigure}[Error change (\%) from adding salmon history. Crimson: 205 rivers (Exp.~2); navy: all rivers (Exp.~1); hollow: interval includes 0.]
+      \plotfig{full}{figures/poster_hind_ablation.png}
+    \end{tikzfigure}
+  }
+
+  \supplementaryblocks
+  \pblock{Rebuilding the past}{
+    A gradient-boosted model (LightGBM) learns how a polygon looked in an earlier year from that year's Landsat and its inventory in a later \emph{anchor} year.
+    \begin{tikzfigure}[Gain over ``copy the later inventory back'' on unseen $50\times50$~km blocks, 2002--2011.]
+      \plotfig{full}{figures/poster_hind_skill.png}
+    \end{tikzfigure}
+  }
+
+  \pblock{At the salmon sites}{
+    A $5\times5$ point grid in each 3~km site box gives 93{,}480 site-years: 41{,}040 modeled, 52{,}440 observed.
+    \begin{tikzfigure}[Error reduction (\%) on held-out sites against carrying 2013 back. Crimson: full modeled change (clipped at $-30$); navy: after tuning.]
+      \plotfig{full}{figures/poster_hind_site_backtest.png}
+    \end{tikzfigure}
+  }
+  \primaryblocks
+
+  % ------------------------------------------------------- right: findings, limits, conclusion
+  \column{0.28}
+
+  \pblock{Key Findings}{
+    \begin{itemize}
+      \item \lead{No consistent dependence} of vegetation on salmon appears in any experiment.
+      \item Salmon history adds little to forecasts.
+      \item Exp.~3 effects correlate 0.98 with the originals; all 17 keep their sign.
+      \item The flat control reproduces 76\% of the change: \keyterm{the longer record is not new evidence}.
+    \end{itemize}
+  }
+
+  \supplementaryblocks
+  \pblock{Did it help?}{
+    \begin{itemize}
+      \item \lead{Point level:} crown-closure error falls 29\%, height 30\%; land cover gains little.
+      \item \lead{Site level:} only stand structure improves (8 of 17, by 2--10\%); the other 9 stay at their 2002 value.
+      \item \lead{Salmon questions:} essentially no.
+      \item \lead{Limits:} the land-cover gain is below the pre-set threshold, and the check was overridden.
+    \end{itemize}
+  }
+
+  \primaryblocks
+
+  \pblock{Conclusion}{
+    \begin{itemize}
+      \item Repeating the experiments over 1984--2024 leaves the answer unchanged: no consistent dependence of vegetation on salmon.
+      \item The reconstruction is a by-product, useful for stand structure.
+    \end{itemize}
+  }
+
+  \pblock{LLM image screening: validation}{\input{inc/llm_validation_poster}}
+
+  \pblock{References}{
+    \referencestyle
+    \begin{enumerate}
+      \item Dennert, A. M. (2023). \worktitle{The influence of salmon-derived nutrients in coastal plant communities}. PhD thesis, Simon Fraser University.
+      \item Ke, G., et al. (2017). LightGBM. \journal{NeurIPS} 30.
+      \item Gorelick, N., et al. (2017). Google Earth Engine. \journal{Remote Sens. Environ.} 202:18--27.
+    \end{enumerate}
+    {\notestyle Data: DFO NuSEDS; BC VRI; Landsat via Earth Engine. Code written with Claude Code (Anthropic) under the researcher's direction; not reviewed line by line.}
+  }
+
+\end{columns}
+\end{document}
