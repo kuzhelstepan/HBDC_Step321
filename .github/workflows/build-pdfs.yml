@@ -1,0 +1,71 @@
+name: Build report and poster PDFs
+
+on:
+  push:
+    paths:
+      - "reports/**/*.tex"
+      - "reports/**/*.sty"
+      - "reports/figures/**"
+      - ".github/workflows/build-pdfs.yml"
+  pull_request:
+    paths:
+      - "reports/**/*.tex"
+      - "reports/**/*.sty"
+      - "reports/figures/**"
+      - ".github/workflows/build-pdfs.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The Ukrainian reports use PT Serif / PT Sans / PT Mono (macOS system fonts locally).
+      - name: Install PT fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-paratype fontconfig
+          fc-cache -f
+          fc-list | grep -E "PT (Serif|Sans|Mono)" | head -3
+
+      - name: Install Tectonic
+        uses: wtfjoke/setup-tectonic@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Cache Tectonic bundle
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/Tectonic
+          key: tectonic-${{ runner.os }}-${{ hashFiles('reports/**/*.tex', 'reports/**/*.sty') }}
+          restore-keys: tectonic-${{ runner.os }}-
+
+      # Every top-level reports/*.tex that has a \documentclass is a standalone document.
+      # reports/inc/*.tex are fragments included by the documents and are not compiled alone.
+      - name: Compile all documents
+        working-directory: reports
+        run: |
+          failed=0
+          for f in *.tex; do
+            grep -q '\\documentclass' "$f" || continue
+            echo "::group::$f"
+            if tectonic -X compile --keep-logs "$f"; then
+              echo "built ${f%.tex}.pdf"
+            else
+              echo "::error file=reports/$f::compilation failed"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $failed
+
+      - name: Upload PDFs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-pdf
+          path: |
+            reports/*.pdf
+            reports/*.log
+          if-no-files-found: warn
